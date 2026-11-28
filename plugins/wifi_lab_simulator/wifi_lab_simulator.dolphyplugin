@@ -1,0 +1,31 @@
+__id__ = "wifi_lab_simulator"
+__name__ = "Simulador Wi-Fi de laboratorio"
+__version__ = "1.0.0"
+__author__ = "Dolphy ES"
+__icon__ = "rounded:science"
+__description__ = "Simula cargas y calcula métricas sin enviar tráfico ni tocar redes reales."
+__permissions__ = []
+import time
+
+class WifiLabSimulator(BasePlugin):
+    def on_plugin_load(self):
+        self.cycles = "10000"
+        self.result = "Simulación local: no se envían paquetes."
+        self.add_module(title="Simulador Wi-Fi de laboratorio", description="Pruebas offline de rendimiento", icon="science", screen="main", section="PLUGINS")
+    def set_cycles(self, value): self.cycles=str(value)
+    def run(self):
+        try: n=max(1,min(1000000,int(self.cycles)))
+        except Exception: self.result="Indica un número entre 1 y 1.000.000."; self.refresh(); return
+        start=time.monotonic(); checksum=0
+        for i in range(n): checksum=(checksum + ((i*2654435761)&0xffffffff))&0xffffffff
+        elapsed=max(0.000001,time.monotonic()-start)
+        self.result="Ciclos simulados: %d\nTiempo local: %.3f s\nOperaciones/s: %.0f\nChecksum: %08x\n\nNo se abrió ningún socket ni se envió tráfico Wi-Fi."%(n,elapsed,n/elapsed,checksum)
+        self.refresh()
+    def screen_main(self,ui,api,state):
+        return ui.scaffold(title="Simulador Wi-Fi de laboratorio",content=ui.column([
+            ui.card([ui.text("Sustituto seguro de un stresser", "titleMedium"),ui.text("Sirve para probar la interfaz y medir carga local sin afectar routers, redes o dispositivos.","bodySmall")]),
+            ui.text_field(value=self.cycles,on_change=self.set_cycles,label="Ciclos offline",single_line=True),
+            ui.button("Ejecutar simulación",self.run,fill_max_width=True),
+            ui.log_panel(self.result,max_height=220)
+        ],padding=16,spacing=12,fill_max_size=True))
+

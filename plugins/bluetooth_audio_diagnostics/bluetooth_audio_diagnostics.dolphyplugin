@@ -1,0 +1,29 @@
+__id__ = "bluetooth_audio_diagnostics"
+__name__ = "Diagnóstico de audio Bluetooth"
+__version__ = "1.0.0"
+__author__ = "Dolphy ES"
+__icon__ = "rounded:headphones"
+__description__ = "Muestra capacidades Bluetooth y guía de diagnóstico para dispositivos propios emparejados."
+__permissions__ = ["bluetooth"]
+import json
+
+class BluetoothAudioDiagnostics(BasePlugin):
+    def on_plugin_load(self):
+        self.result="Pulsa actualizar para consultar el estado del teléfono."
+        self.add_module(title="Diagnóstico de audio Bluetooth",description="Solo dispositivos propios y emparejados",icon="headphones",screen="main",section="BLUETOOTH")
+    def refresh_status(self):
+        try:
+            raw=self.api.getDevice().btCapabilitiesJson()
+            data=json.loads(str(raw))
+            lines=["Bluetooth: "+("activado" if data.get("enabled") else "desactivado"),"Escáner LE: "+str(bool(data.get("leScanner"))),"Conexiones de audio: se gestionan por los ajustes oficiales de Android.","\nNo se intenta interceptar, suplantar ni tomar audio de otros dispositivos."]
+            self.result="\n".join(lines)
+        except Exception as exc:
+            self.result="No se pudo consultar Bluetooth: "+str(exc)
+        self.refresh()
+    def screen_main(self,ui,api,state):
+        return ui.scaffold(title="Diagnóstico de audio Bluetooth",content=ui.column([
+            ui.card([ui.text("Laboratorio de audio", "titleMedium"),ui.text("Comprueba tu propia ruta Bluetooth. Para cambiar de salida usa el selector oficial de Android.","bodySmall")]),
+            ui.button("Actualizar estado",self.refresh_status,fill_max_width=True),
+            ui.log_panel(self.result,max_height=220)
+        ],padding=16,spacing=12,fill_max_size=True))
+

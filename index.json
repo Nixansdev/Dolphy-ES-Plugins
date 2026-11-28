@@ -1,6 +1,6 @@
 {
   "format": "dolphy-plugins-v1",
-  "count": 29,
+  "count": 31,
   "plugins": [
     {
       "id": 1,
@@ -377,6 +377,32 @@
       },
       "file": "plugins/ble_advanced_analyzer/ble_advanced_analyzer.dolphyplugin",
       "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/ble_advanced_analyzer/ble_advanced_analyzer.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 30,
+      "name": "Simulador Wi-Fi de laboratorio",
+      "version": "1.0.0",
+      "author": "Dolphy ES",
+      "description": {
+        "es": "Simula cargas y calcula métricas sin enviar tráfico ni tocar redes reales.",
+        "en": "Simula cargas y calcula métricas sin enviar tráfico ni tocar redes reales."
+      },
+      "file": "plugins/wifi_lab_simulator/wifi_lab_simulator.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/wifi_lab_simulator/wifi_lab_simulator.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 31,
+      "name": "Diagnóstico de audio Bluetooth",
+      "version": "1.0.0",
+      "author": "Dolphy ES",
+      "description": {
+        "es": "Muestra capacidades Bluetooth y guía de diagnóstico para dispositivos propios emparejados.",
+        "en": "Muestra capacidades Bluetooth y guía de diagnóstico para dispositivos propios emparejados."
+      },
+      "file": "plugins/bluetooth_audio_diagnostics/bluetooth_audio_diagnostics.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/bluetooth_audio_diagnostics/bluetooth_audio_diagnostics.dolphyplugin",
       "updated_at": "2026-11-28 00:00:00"
     }
   ]
