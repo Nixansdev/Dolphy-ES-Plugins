@@ -1,9 +1,9 @@
 __id__ = "hw_status_checker"
-__name__ = "Hardware Status"
+__name__ = 'Estado del hardware'
 __version__ = "1.4"
 __author__ = "Bluemod"
 __icon__ = "rounded:memory"
-__description__ = "Comprobación del estado de NFC, GPS, Wi-Fi, Bluetooth LE/Classic, Wi-Fi Direct, USB, камеры, Root, ИК-передатчика и версии Android"
+__description__ = 'Comprueba NFC, GPS, Wi-Fi, Bluetooth, USB, cámara, root e infrarrojos.'
 __permissions__ = ["nfc", "location", "bluetooth", "wifi", "usb", "camera", "root", "infrared"]
 
 import json

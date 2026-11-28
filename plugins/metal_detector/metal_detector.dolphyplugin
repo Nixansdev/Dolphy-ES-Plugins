@@ -1,9 +1,9 @@
 __id__ = "metal_detector"
-__name__ = "Металлоискатель"
+__name__ = 'Detector de metales'
 __version__ = "1.0.4"
 __author__ = "@DobryyPIRATIK"
 __icon__ = "rounded:sensors"
-__description__ = "Búsqueda металла по магнитному полю"
+__description__ = 'Detecta variaciones del campo magnético usando los sensores del teléfono.'
 __permissions__ = []
 
 import json

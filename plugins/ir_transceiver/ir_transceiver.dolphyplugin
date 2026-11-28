@@ -1,8 +1,8 @@
 __id__ = "ir_transceiver"
-__name__ = "IR Transceiver"
+__name__ = 'Transceptor infrarrojo'
 __version__ = "2.1.1"
 __author__ = "RamboDonaT (@Abamazanat)"
-__description__ = "Контролируй технику через ИК. Отправляй и записывай señalы, создавай виртуальные mandoы, импортируй из Flipper/Pronto/LIRC. Поддержка USB OTG, Audio IR, встроенного ИК и Wi-Fi ADB для Android TV."
+__description__ = 'Controla dispositivos por infrarrojos, aprende señales y crea mandos virtuales.'
 __description_en__ = "Control devices via IR. Send and learn signals, create virtual remotes, import from Flipper/Pronto/LIRC. Supports USB OTG, Audio IR, built-in IR, and Wi-Fi ADB for Android TV."
 __icon__ = "rounded:settings_remote"
 __library__ = False

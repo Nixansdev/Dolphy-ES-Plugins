@@ -1,9 +1,9 @@
 __id__ = "dolphy_tv5a_remote"
-__name__ = "TV5A Remote"
+__name__ = 'Mando TV5A'
 __version__ = "2.1.0"
 __author__ = "Create Plugin Dolphy"
 __icon__ = "rounded:connected_tv"
-__description__ = "Mando IR para TV5A (Alma TV) y Sakura + mando Wi-Fi vía ADB"
+__description__ = 'Mando infrarrojo para TV5A y Sakura, con control Wi-Fi mediante ADB.'
 __permissions__ = ["files"]
 
 import time

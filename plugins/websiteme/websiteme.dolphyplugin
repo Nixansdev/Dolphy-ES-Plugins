@@ -1,9 +1,9 @@
 __id__ = "websiteme"
-__name__ = "WebSiteMe"
+__name__ = 'WebSiteMe'
 __version__ = "1.0.0"
 __author__ = "h3rovnik"
 __icon__ = "rounded:web"
-__description__ = "Navegador web compacto con marcadores, creado por h3rovnik"
+__description__ = 'Navegador web compacto con marcadores.'
 __permissions__ = []
 
 import time

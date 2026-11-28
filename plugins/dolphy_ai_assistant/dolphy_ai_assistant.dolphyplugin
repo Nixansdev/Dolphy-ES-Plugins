@@ -1,9 +1,9 @@
 __id__ = "dolphy_ai_assistant"
-__name__ = "Dolphy AI Assistant"
+__name__ = 'Asistente de IA de Dolphy'
 __version__ = "1.0.0"
 __author__ = "Create Plugin Dolphy"
 __icon__ = "rounded:smart_toy"
-__description__ = "Asistente de chat, archivos, constructor de plugins y mandos IR"
+__description__ = 'Asistente para chat, archivos, creación de plugins y mandos infrarrojos.'
 __permissions__ = ["files"]
 
 import ast

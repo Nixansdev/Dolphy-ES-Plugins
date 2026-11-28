@@ -1,8 +1,8 @@
 __id__ = "MANUAL-IR"
-__name__ = "USB-C & BUILD-IN IR"
+__name__ = 'IR manual USB-C'
 __version__ = "1.0.0"
 __author__ = "CLAUDE & bsfwl"
-__description__ = "Fork del plugin @squezze21 con barrido manual. Soporte de dongles USB-C y módulos integrados"
+__description__ = 'Barrido manual y soporte para dongles USB-C y módulos infrarrojos integrados.'
 __icon__ = "rounded:usb"
 __permissions__ = ["usb", "ir"]
 

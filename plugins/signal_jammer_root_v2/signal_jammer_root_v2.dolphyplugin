@@ -1,8 +1,8 @@
 __id__ = "signal_jammer_root_v2"
-__name__ = "Signal Jammer Root v2"
+__name__ = 'Interferencias de señales con root v2'
 __version__ = "2.0.0"
 __author__ = "Colin"
-__description__ = "Jammer BLE/Wi-Fi/IR con root, tiempo configurable y logs"
+__description__ = 'Herramientas BLE, Wi-Fi e IR con root, duración configurable y registros.'
 __icon__ = "rounded:settings_input_antenna"
 __permissions__ = ["ble_spam", "wifi", "ir", "root"]
 

@@ -1,8 +1,8 @@
 __id__ = "usb_c_ir_combo"
-__name__ = "USB-C IR Combo (TX+RX)"
+__name__ = 'Combinación IR USB-C'
 __version__ = "1.0.0"
 __author__ = "Vortyx"
-__description__ = "Объединённый backend для внешнего USB-C IR-донгла: приём (запись señalов, виртуальные mandoы) и передача через ОДНО и то же USB-соединение, без конфликта интерфейса между двумя отдельными плагинами. TX-протоколы (кодировщики ElkSmart/ZaZa) основаны на usb_c_ir_backend."
+__description__ = 'Recepción y transmisión infrarroja mediante un único dongle USB-C.'
 __icon__ = "rounded:usb"
 __permissions__ = ["usb", "ir"]
 

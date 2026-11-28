@@ -1,9 +1,9 @@
 __id__ = "anti_device_detector"
-__name__ = "Anti Device Detector"
+__name__ = 'Detector anti-dispositivo'
 __version__ = "1.0.0"
 __author__ = "(Dolphy User) L1tWin"
 __icon__ = "rounded:visibility_off"
-__description__ = "Modo снижения заметности устройства: отключает Bluetooth, Wi-Fi, NFC и геолокацию"
+__description__ = 'Reduce la visibilidad del dispositivo desactivando Bluetooth, Wi-Fi, NFC y ubicación.'
 __permissions__ = []
 
 class AntiDeviceDetector(BasePlugin):

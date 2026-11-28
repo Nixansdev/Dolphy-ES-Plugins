@@ -1,9 +1,9 @@
 __id__ = "morse_code"
-__name__ = "Morse Code"
+__name__ = 'Código Morse'
 __version__ = "1.2.0"
 __author__ = "Create Plugin Dolphy"
 __icon__ = "rounded:flashlight_on"
-__description__ = "Código Morse: тон, вибрация и показ. SOS, HELLO и свои сообщения"
+__description__ = 'Convierte mensajes a Morse con tono, vibración y pantalla.'
 __permissions__ = ["files"]
 
 import time

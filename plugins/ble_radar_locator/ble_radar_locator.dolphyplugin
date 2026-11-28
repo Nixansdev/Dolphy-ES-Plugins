@@ -1,8 +1,8 @@
 __id__ = "ble_radar_locator"
-__name__ = "BLE Radar Locator"
+__name__ = 'Localizador radar BLE'
 __version__ = "3.0.4"
 __author__ = "Security Researcher"
-__description__ = "BLE-radar: RSSI + GPS-замеры + гироскоп, оценка положения цели на карте"
+__description__ = 'Localiza dispositivos BLE con señal, GPS, giroscopio y radar.'
 __icon__ = "rounded:radar"
 __permissions__ = ["bluetooth", "files"]
 

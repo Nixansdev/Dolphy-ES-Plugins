@@ -1,8 +1,8 @@
 __id__ = "gpt_agent"
-__name__ = "GPT Agent"
+__name__ = 'Agente GPT'
 __version__ = "2.0.0"
 __author__ = "Claude"
-__description__ = "ChatGPT con tu clave API: streaming, razonamiento, personas, agente (shell, root, archivos)"
+__description__ = 'Asistente GPT con API, streaming, razonamiento y herramientas del dispositivo.'
 __icon__ = "rounded:smart_toy"
 
 import re

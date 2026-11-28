@@ -1,8 +1,8 @@
 __id__ = "wifi_wordlist_lab"
-__name__ = "Wi-Fi Wordlist Lab"
+__name__ = 'Laboratorio de listas Wi-Fi'
 __version__ = "2.4.1"
 __author__ = "DCA"
-__description__ = "Generador de wordlists Wi-Fi consciente del SSID"
+__description__ = 'Genera listas de palabras Wi-Fi basadas en el SSID.'
 __icon__ = "rounded:key"
 __library__ = False
 __design_library__ = False

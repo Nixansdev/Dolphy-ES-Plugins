@@ -5,10 +5,10 @@ DEX_DATA = "ZGV4CjAzOABk6AyojYgE1LN0LbBOwEklrtryhusim8TsCwAAcAAAAHhWNBIAAAAAAAAA
 DEX_SHA256 = "7d4adbe2adfcdbe52bedbb9dd517d3ff09559a574fe699d4ffa6b8e08603c054"
 
 __id__ = "ble_scanner_dex_md3e"
-__name__ = "BLE Scanner DEX MD3E"
+__name__ = 'Escáner BLE DEX MD3E'
 __version__ = "1.0.0"
 __author__ = "Dolphy"
-__description__ = "Detailed Material 3 Expressive BLE scanner with an embedded DEX analyzer"
+__description__ = 'Escáner BLE detallado con analizador DEX integrado.'
 __icon__ = "rounded:bluetooth_searching"
 __permissions__ = ["bluetooth", "dex"]
 

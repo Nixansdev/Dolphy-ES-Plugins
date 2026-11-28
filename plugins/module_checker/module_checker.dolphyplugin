@@ -1,8 +1,8 @@
 __id__ = "module_checker"
-__name__ = "Module Checker"
+__name__ = 'Comprobador de módulos'
 __version__ = "1.0.0"
 __author__ = "Topzi"
-__description__ = "Показывает какие аппаратные модули и функции доступны на этом телефоне"
+__description__ = 'Muestra los módulos y funciones de hardware disponibles.'
 __icon__ = "rounded:fact_check"
 __library__ = False
 __design_library__ = False

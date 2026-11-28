@@ -1,9 +1,9 @@
 __id__ = "html_css_previewer"
-__name__ = "HTML & CSS Preview"
+__name__ = 'Previsualizador HTML y CSS'
 __version__ = "1.1.0"
 __author__ = "ROCKET"
 __icon__ = "rounded:code"
-__description__ = "Предпросмотр HTML и CSS кода или файлов в реальном времени с прокруткой"
+__description__ = 'Previsualiza y renderiza código o archivos HTML y CSS en tiempo real.'
 __permissions__ = ["files"]
 
 class HtmlCssPreviewPlugin(BasePlugin):

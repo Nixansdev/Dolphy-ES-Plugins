@@ -20,10 +20,10 @@ import threading
 import subprocess
 
 __id__          = "bt_pwn_lab"
-__name__        = "BT PWN Lab"
+__name__ = 'Laboratorio BT PWN'
 __version__     = "4.3"
 __author__      = "Venice"
-__description__ = "BLE-разведка, WhisperPair, RACE, Jammer MAX, root lab (A13), база CVE BT"
+__description__ = 'Escáner BLE, herramientas Bluetooth avanzadas y laboratorio root.'
 __icon__        = "rounded:bluetooth_searching"
 __permissions__ = ["bluetooth", "root", "shell"]
 

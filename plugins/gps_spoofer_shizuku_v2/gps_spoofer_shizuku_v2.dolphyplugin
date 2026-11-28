@@ -3,10 +3,10 @@ import time
 import re
 
 __id__ = "gps_spoofer_shizuku_v2"
-__name__ = "Battery Level Changer + GPS Spoofer"
+__name__ = 'Cambiador de batería y simulador GPS'
 __version__ = "3.2.0"
 __author__ = "Artpart_13"
-__description__ = "Cambio de nivel de batería + GPS spoofer vía Shizuku"
+__description__ = 'Cambia visualmente el nivel de batería y la ubicación GPS mediante Shizuku.'
 __icon__ = "rounded:battery_charging_full"
 __permissions__ = ["shizuku", "location", "shell"]
 

@@ -1,9 +1,9 @@
 __id__ = "wifi_info"
-__name__ = "Wi-Fi info"
+__name__ = 'Información Wi-Fi'
 __version__ = "1.0.0"
 __author__ = "h3rovnik"
 __icon__ = "rounded:wifi"
-__description__ = "Сканирует доступные Wi-Fi сети и показывает их параметры SSID, BSSID, RSSI, frecuencia, canal, тип шифрования, ширину canalа, производителя, имя оператора, центральную частоту, timestamp и дополнительные возможности сети."
+__description__ = 'Analiza redes Wi-Fi cercanas y muestra SSID, BSSID, señal, canal y cifrado.'
 __permissions__ = ["files", "shell", "android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION", "android.permission.NEARBY_WIFI_DEVICES"]
 
 import json

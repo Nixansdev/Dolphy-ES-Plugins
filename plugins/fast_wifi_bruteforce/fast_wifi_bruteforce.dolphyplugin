@@ -1,8 +1,8 @@
 __id__ = "fast_wifi_bruteforce"
-__name__ = "Fast WiFi Bruteforce"
+__name__ = 'Comprobador rápido WPA2'
 __version__ = "10.8.1"
 __author__ = "Security Researcher"
-__description__ = "Escaneo Wi-Fi и проверка WPA2-PSK"
+__description__ = 'Escanea redes Wi-Fi y comprueba contraseñas WPA2-PSK.'
 __icon__ = "rounded:wifi_password"
 __permissions__ = ["files", "shizuku"]
 

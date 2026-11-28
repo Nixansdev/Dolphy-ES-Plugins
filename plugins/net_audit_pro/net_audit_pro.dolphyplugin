@@ -1,8 +1,8 @@
 __id__ = "net_audit_pro"
-__name__ = "Network Audit Pro"
+__name__ = 'Auditoría de red Pro'
 __version__ = "1.6.1"
 __author__ = "Pinaplast"
-__description__ = "Auditor de routers domésticos: acceso al panel (Basic/Digest/formulario), Telnet y mediciones UPnP, búsqueda de fugas de configs, informes y registro de eventos. Plugin funcional, pero necesita pruebas en distintos routers. Si hay bugs o errores, envíamelos por TG: @Pinaplast457"
+__description__ = 'Audita routers domésticos, paneles web, Telnet, UPnP e informes.'
 __icon__ = "rounded:lock_open"
 __library__ = False
 __design_library__ = False

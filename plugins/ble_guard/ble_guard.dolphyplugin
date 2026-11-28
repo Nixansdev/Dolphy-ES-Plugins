@@ -1,8 +1,8 @@
 __id__ = "ble_guard"
-__name__ = "BLE Guard"
+__name__ = 'Protección BLE'
 __version__ = "1.0"
 __author__ = "WinterBalls"
-__description__ = "Защита от BLE spam через Shizuku"
+__description__ = 'Protege el teléfono frente al spam BLE mediante Shizuku.'
 __icon__ = "shield"
 
 import json

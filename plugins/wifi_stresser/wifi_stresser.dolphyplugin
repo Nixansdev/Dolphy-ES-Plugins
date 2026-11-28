@@ -1,8 +1,8 @@
 __id__ = "wifi_stresser"
-__name__ = "WiFi Stresser"
+__name__ = 'Auditor Wi-Fi'
 __version__ = "4.0.4"
 __author__ = "@pixelfloppa"
-__description__ = "Wi-Fi audit (Bypass 5.0, 40+ vendor fingerprint, SSDP, SlowRead, ICMP, RU/EN, Shizuku grant flow)\nDocs: https://unvoiddd.github.io/Dolphy-App/plugins.html"
+__description__ = 'Herramientas de auditoría de red, diagnóstico, SSDP, ICMP y flujo Shizuku.'
 __icon__ = "rounded:wifi_off"
 __library__ = False
 __design_library__ = False
