@@ -199,16 +199,16 @@
     },
     {
       "id": 16,
-      "name": "Simulador Wi-Fi de laboratorio",
-      "version": "5.0.0-safe",
+      "name": "WiFi Stresser 2",
+      "version": "2.0.0-safe",
       "author": "@pixelfloppa",
       "description": {
-        "es": "Simulación offline de carga local sin enviar tráfico ni afectar redes o dispositivos.",
-        "en": "Offline local-load simulation without sending traffic or affecting networks or devices."
+        "es": "Simulador offline de carga local; no envía tráfico ni afecta redes o dispositivos.",
+        "en": "Offline local-load simulator; sends no traffic and does not affect networks or devices."
       },
       "file": "plugins/wifi_stresser/wifi_stresser.dolphyplugin",
       "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/wifi_stresser/wifi_stresser.dolphyplugin",
-      "updated_at": "2026-11-28 15:10:00"
+      "updated_at": "2026-11-28 15:12:00"
     },
     {
       "id": 17,

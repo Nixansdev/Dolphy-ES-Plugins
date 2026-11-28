@@ -1,9 +1,9 @@
 __id__ = "wifi_stresser"
-__name__ = "Simulador Wi-Fi de laboratorio"
-__version__ = "5.0.0-safe"
+__name__ = "WiFi Stresser 2"
+__version__ = "2.0.0-safe"
 __author__ = "Dolphy ES"
 __icon__ = "rounded:wifi_off"
-__description__ = "Simulación offline de carga local sin enviar tráfico ni afectar redes o dispositivos."
+__description__ = "Simulador offline de carga local; no envía tráfico ni afecta redes o dispositivos."
 __permissions__ = []
 import time
 
@@ -11,7 +11,7 @@ class WifiStresserSafe(BasePlugin):
     def on_plugin_load(self):
         self.cycles = "10000"
         self.result = "Modo seguro: no se envía tráfico de red."
-        self.add_module(title="Simulador Wi-Fi de laboratorio", description="Pruebas offline de rendimiento", icon="wifi_off", screen="main", section="PLUGINS")
+        self.add_module(title="WiFi Stresser 2", description="Pruebas offline de rendimiento", icon="wifi_off", screen="main", section="PLUGINS")
 
     def set_cycles(self, value):
         self.cycles = str(value)
