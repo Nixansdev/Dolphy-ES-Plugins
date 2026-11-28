@@ -1,0 +1,545 @@
+__id__ = "pc_pwner"
+__name__ = "PcPwner"
+__version__ = "1.0.0"
+__author__ = "Ollie Bench"
+__description__ = "Convierte tu móvil en teclado y ratón Bluetooth para controlar un PC (Windows 11) sin tocar su teclado"
+__icon__ = "rounded:computer"
+__permissions__ = ["bluetooth", "network"]
+
+import threading
+import time
+import json
+
+from java import jclass, dynamic_proxy
+
+# ----- descriptor HID combo (teclado + ratón + consumo) -----
+COMBO_DESCRIPTOR = bytes([
+    0x05, 0x01, 0x09, 0x06, 0xA1, 0x01, 0x85, 0x01, 0x05, 0x07, 0x19, 0xE0, 0x29, 0xE7,
+    0x15, 0x00, 0x25, 0x01, 0x75, 0x01, 0x95, 0x08, 0x81, 0x02, 0x95, 0x01, 0x75, 0x08,
+    0x81, 0x01, 0x95, 0x05, 0x75, 0x01, 0x05, 0x08, 0x19, 0x01, 0x29, 0x05, 0x91, 0x02,
+    0x95, 0x01, 0x75, 0x03, 0x91, 0x01, 0x95, 0x06, 0x75, 0x08, 0x15, 0x00, 0x25, 0x65,
+    0x05, 0x07, 0x19, 0x00, 0x29, 0x65, 0x81, 0x00, 0xC0,
+    0x05, 0x01, 0x09, 0x02, 0xA1, 0x01, 0x85, 0x02, 0x09, 0x01, 0xA1, 0x00, 0x05, 0x09,
+    0x19, 0x01, 0x29, 0x05, 0x15, 0x00, 0x25, 0x01, 0x95, 0x05, 0x75, 0x01, 0x81, 0x02,
+    0x95, 0x01, 0x75, 0x03, 0x81, 0x01, 0x05, 0x01, 0x09, 0x30, 0x09, 0x31, 0x09, 0x38,
+    0x15, 0x81, 0x25, 0x7F, 0x75, 0x08, 0x95, 0x03, 0x81, 0x06, 0xC0, 0xC0,
+    0x05, 0x0C, 0x09, 0x01, 0xA1, 0x01, 0x85, 0x03, 0x05, 0x0C, 0x15, 0x00, 0x25, 0x01,
+    0x75, 0x01, 0x95, 0x09, 0x0A, 0x8A, 0x01, 0x0A, 0x92, 0x01, 0x0A, 0x94, 0x01, 0x0A,
+    0x23, 0x02, 0x0A, 0x2A, 0x02, 0x0A, 0x21, 0x02, 0x0A, 0x24, 0x02, 0x0A, 0xB6, 0x00,
+    0x0A, 0xB5, 0x00, 0x81, 0x02, 0x95, 0x01, 0x75, 0x07, 0x81, 0x01, 0xC0,
+])
+
+KEY = {
+    "a": 0x04, "b": 0x05, "c": 0x06, "d": 0x07, "e": 0x08, "f": 0x09, "g": 0x0A, "h": 0x0B,
+    "i": 0x0C, "j": 0x0D, "k": 0x0E, "l": 0x0F, "m": 0x10, "n": 0x11, "o": 0x12, "p": 0x13,
+    "q": 0x14, "r": 0x15, "s": 0x16, "t": 0x17, "u": 0x18, "v": 0x19, "w": 0x1A, "x": 0x1B,
+    "y": 0x1C, "z": 0x1D, "1": 0x1E, "2": 0x1F, "3": 0x20, "4": 0x21, "5": 0x22, "6": 0x23,
+    "7": 0x24, "8": 0x25, "9": 0x26, "0": 0x27, "enter": 0x28, "esc": 0x29, "backspace": 0x2A,
+    "tab": 0x2B, "space": 0x2C, "-": 0x2D, "=": 0x2E, "[": 0x2F, "]": 0x30, "\\": 0x31,
+    ";": 0x33, "'": 0x34, "`": 0x35, ",": 0x36, ".": 0x37, "/": 0x38, "caps": 0x39,
+    "f1": 0x3A, "f2": 0x3B, "f3": 0x3C, "f4": 0x3D, "f5": 0x3E, "f6": 0x3F, "f7": 0x40,
+    "f8": 0x41, "f9": 0x42, "f10": 0x43, "f11": 0x44, "f12": 0x45, "printscreen": 0x46,
+    "insert": 0x49, "home": 0x4A, "pageup": 0x4B, "delete": 0x4C, "end": 0x4D, "pagedown": 0x4E,
+    "right": 0x4F, "left": 0x50, "down": 0x51, "up": 0x52,
+}
+MOD = {"ctrl": 0x01, "shift": 0x02, "alt": 0x04, "gui": 0x08, "win": 0x08}
+SHIFT_MAP = {
+    "!": "1", "@": "2", "#": "3", "$": "4", "%": "5", "^": "6", "&": "7", "*": "8", "(": "9",
+    ")": "0", "_": "-", "+": "=", "{": "[", "}": "]", "|": "\\", ":": ";", '"': "'", "~": "`",
+    "<": ",", ">": ".", "?": "/",
+}
+ALT_NUMPAD = {
+    "á": 160, "é": 130, "í": 161, "ó": 162, "ú": 163, "ñ": 164, "Ñ": 165, "¿": 168, "¡": 173,
+    "ü": 129, "Ü": 154, "Á": 181, "É": 144, "Í": 214, "Ó": 224, "Ú": 233, "º": 167, "ª": 166,
+}
+NUMPAD = {"1": 0x59, "2": 0x5A, "3": 0x5B, "4": 0x5C, "5": 0x5D, "6": 0x5E, "7": 0x5F,
+          "8": 0x60, "9": 0x61, "0": 0x62}
+CONSUMER = {"vol+": 0xE9, "vol-": 0xEA, "mute": 0xE2, "play": 0xCD, "next": 0xB5, "prev": 0xB6,
+            "wake": 0x83, "power": 0x30, "sleep": 0x32}
+
+
+class _ProxyListener:
+    def __init__(self, plugin):
+        self.plugin = plugin
+
+    def onServiceConnected(self, profile, proxy):
+        self.plugin.on_proxy_connected(proxy)
+
+    def onServiceDisconnected(self, profile):
+        self.plugin.hid = None
+        self.plugin.status = "Proxy HID cerrado"
+
+
+class PcPwner(BasePlugin):
+    def __init__(self):
+        super().__init__()
+        self.hid = None
+        self.status = "Sin iniciar"
+        self.target_addr = ""
+        self.log_lines = []
+        self.poll_stop = threading.Event()
+        self.jiggle_stop = threading.Event()
+        self.connected_addr = ""
+
+    def on_plugin_load(self):
+        self.add_module(
+            title="PcPwner",
+            description="Teclado y ratón Bluetooth para controlar un PC sin que se entere",
+            icon="computer",
+            screen="main",
+            section="BLUETOOTH",
+        )
+        self.target_addr = str(self.get_setting("target", "") or "")
+
+    def on_plugin_unload(self):
+        self.poll_stop.set()
+        self.jiggle_stop.set()
+        try:
+            if self.hid:
+                self.hid.unregisterApp()
+        except Exception:
+            pass
+
+    def log(self, msg):
+        self.log_lines.append(time.strftime("%H:%M:%S") + "  " + str(msg))
+        self.log_lines = self.log_lines[-30:]
+        try:
+            self.refresh()
+        except Exception:
+            pass
+
+    # ---------- núcleo HID ----------
+    def _nested(self, outer_name, simple):
+        cls = jclass(outer_name)
+        for c in cls.getDeclaredClasses():
+            if c.getSimpleName() == simple:
+                return c
+        raise RuntimeError("clase interna no encontrada: %s" % simple)
+
+    def _adapter(self):
+        return jclass("android.bluetooth.BluetoothAdapter").getDefaultAdapter()
+
+    def _sdp(self, name):
+        return jclass("android.bluetooth.BluetoothHidDeviceAppSdpSettings")(
+            name, name, name, 0xC0, COMBO_DESCRIPTOR)
+
+    def start_hid(self):
+        try:
+            adapter = self._adapter()
+            if adapter is None:
+                self.status = "Sin Bluetooth en este móvil"
+                return
+            if not adapter.isEnabled():
+                adapter.enable()
+                time.sleep(1.5)
+            ctx = self.api.getApplicationContext()
+            if ctx is None:
+                self.status = "Sin contexto"
+                return
+            listener_cls = self._nested("android.bluetooth.BluetoothProfile", "ServiceListener")
+            listener = dynamic_proxy(listener_cls, _ProxyListener(self))
+            profile = jclass("android.bluetooth.BluetoothProfile")
+            ok = adapter.getProfileProxy(ctx, listener, profile.HID_DEVICE)
+            self.status = "Solicitando proxy HID... (%s)" % ok
+            self.log("getProfileProxy: %s" % ok)
+            # nombre falso
+            name = str(self.get_setting("name", "Teclado Bluetooth") or "Teclado Bluetooth").strip()
+            if name:
+                try:
+                    adapter.setName(name)
+                    self.log("Nombre del dispositivo: %s" % name)
+                except Exception as e:
+                    self.log("setName: %s" % e)
+        except Exception as e:
+            self.status = "Fallo al iniciar: %s" % e
+            self.log(self.status)
+
+    def on_proxy_connected(self, proxy):
+        self.hid = proxy
+        self.status = "Proxy HID conectado — registrando..."
+        self.log("Proxy HID OK")
+        threading.Thread(target=self._register, daemon=True).start()
+
+    def _register(self):
+        name = str(self.get_setting("name", "Teclado Bluetooth") or "Teclado Bluetooth").strip()
+        try:
+            ok = self.hid.registerApp(self._sdp(name), None, None, None)
+            if ok:
+                self.status = "HID registrado — esperando al PC"
+                self.log("registerApp: OK (callback nulo aceptado por este Android)")
+            else:
+                self.status = "registerApp devolvió false"
+                self.log(self.status)
+        except Exception as e:
+            self.status = "registerApp no disponible: %s" % e
+            self.log("Registro propio falló (%s). Si el Bad USB de Dolphy ya estuvo abierto, "
+                     "el HID de la app sigue activo y puedes conectar igualmente." % type(e).__name__)
+        self._start_poll()
+
+    def _start_poll(self):
+        if not self.poll_stop.is_set():
+            return
+        self.poll_stop.clear()
+        threading.Thread(target=self._poll_loop, daemon=True).start()
+
+    def _poll_loop(self):
+        last = ""
+        while not self.poll_stop.is_set():
+            try:
+                if self.hid:
+                    devs = list(self.hid.getConnectedDevices())
+                    if devs:
+                        d = devs[0]
+                        self.connected_addr = d.getAddress()
+                        now = "Conectado a %s (%s)" % (self.connected_addr, d.getName())
+                        if now != last:
+                            last = now
+                            self.status = "PC CONTROLADO"
+                            self.log(now)
+                            self.refresh()
+                    else:
+                        self.connected_addr = ""
+                        if last != "":
+                            last = ""
+                            self.status = "Sin PC conectado"
+                            self.log("PC desconectado")
+                            self.refresh()
+                        if self.target_addr:
+                            try:
+                                self._connect(self.target_addr)
+                            except Exception:
+                                pass
+            except Exception:
+                pass
+            time.sleep(1)
+
+    # ---------- conexión ----------
+    def _connect(self, addr):
+        if not self.hid or not addr:
+            return False
+        try:
+            dev = self._adapter().getRemoteDevice(addr)
+            self.hid.connect(dev)
+            self.log("Conectando a %s..." % addr)
+            return True
+        except Exception as e:
+            self.log("connect: %s" % e)
+            return False
+
+    def set_target(self, addr):
+        self.target_addr = addr
+        self.set_setting("target", addr)
+        self._start_poll()
+        self._connect(addr)
+
+    def bonded(self):
+        try:
+            raw = str(self.api.getAndroid().btBondedDevicesJson() or "[]")
+            data = json.loads(raw)
+            out = []
+            for it in data:
+                if isinstance(it, dict):
+                    addr = it.get("address") or it.get("mac") or it.get("addr")
+                    nm = it.get("name") or ""
+                elif isinstance(it, str):
+                    addr, nm = it, ""
+                else:
+                    continue
+                if addr:
+                    out.append((str(addr), str(nm)))
+            return out
+        except Exception:
+            return []
+
+    # ---------- envío de informes ----------
+    def _dev(self):
+        try:
+            devs = list(self.hid.getConnectedDevices()) if self.hid else []
+            return devs[0] if devs else None
+        except Exception:
+            return None
+
+    def _report(self, mod, usage):
+        dev = self._dev()
+        if not dev:
+            self.log("Sin PC conectado")
+            return
+        try:
+            self.hid.sendReport(dev, 1, bytes([mod, 0, usage, 0, 0, 0, 0, 0]))
+        except Exception as e:
+            self.log("sendReport: %s" % e)
+
+    def press(self, mod, usage):
+        self._report(mod, usage)
+
+    def release(self, mod=0):
+        self._report(mod, 0)
+
+    def tap_key(self, mod, usage):
+        self.press(mod, usage)
+        time.sleep(0.01)
+        self.release()
+
+    def send_mouse(self, buttons, dx, dy, wheel):
+        dev = self._dev()
+        if not dev:
+            return
+        try:
+            import struct
+            self.hid.sendReport(dev, 2, struct.pack("<4b", buttons, dx, dy, wheel))
+        except Exception as e:
+            self.log("mouse: %s" % e)
+
+    def send_consumer(self, usage):
+        dev = self._dev()
+        if not dev:
+            return
+        try:
+            self.hid.sendReport(dev, 3, bytes([usage & 0xFF, (usage >> 8) & 0xFF]))
+        except Exception as e:
+            self.log("consumer: %s" % e)
+
+    # ---------- tecleo ----------
+    def type_char(self, ch):
+        if ch in ALT_NUMPAD:
+            code = ALT_NUMPAD[ch]
+            self.press(0x04, 0)
+            time.sleep(0.02)
+            for digit in str(code):
+                self.press(0x04, NUMPAD[digit])
+                time.sleep(0.02)
+                self.release(0x04)
+                time.sleep(0.02)
+            self.release(0)
+            return
+        lower = ch.lower()
+        if lower in KEY:
+            mod = 0x02 if ch.isupper() else 0
+            self.tap_key(mod, KEY[lower])
+        else:
+            self.log("Carácter sin mapeo: %r" % ch)
+
+    def type_text(self, text):
+        for ch in str(text):
+            self.type_char(ch)
+            time.sleep(0.008)
+
+    def tap(self, name):
+        name = name.lower()
+        if name in MOD:
+            self.tap_key(MOD[name], 0)
+        elif name in KEY:
+            self.tap_key(0, KEY[name])
+
+    def combo(self, parts):
+        mods = 0
+        keys = []
+        for p in parts:
+            p = p.lower()
+            if p in MOD:
+                mods |= MOD[p]
+            elif p in KEY:
+                keys.append(KEY[p])
+        if not keys:
+            keys = [0]
+        for k in keys:
+            self.press(mods, k)
+            time.sleep(0.03)
+            self.release(mods)
+            time.sleep(0.03)
+
+    # ---------- intérprete ducky ----------
+    def run_ducky(self, script):
+        threading.Thread(target=self._ducky, args=(str(script),), daemon=True).start()
+
+    def _ducky(self, script):
+        lines = [l.strip() for l in script.splitlines()
+                 if l.strip() and not l.strip().upper().startswith("REM")]
+        ddelay = 200
+        i = 0
+        while i < len(lines):
+            ln = lines[i]
+            up = ln.upper()
+            if up.startswith("DEFAULTDELAY"):
+                try:
+                    ddelay = int(ln.split()[1])
+                except Exception:
+                    pass
+                i += 1
+                continue
+            if up.startswith("DELAY"):
+                try:
+                    time.sleep(int(ln.split()[1]) / 1000.0)
+                except Exception:
+                    pass
+                i += 1
+                continue
+            if up.startswith("REPEAT"):
+                try:
+                    count = int(ln.split()[1])
+                except Exception:
+                    count = 1
+                body = []
+                j = i + 1
+                while j < len(lines) and lines[j].upper() != "END_REPEAT":
+                    body.append(lines[j])
+                    j += 1
+                for _ in range(count):
+                    self._ducky("\n".join(body))
+                i = j + 1
+                continue
+            if up.startswith("STRING"):
+                txt = ln.split(None, 1)[1] if len(ln.split(None, 1)) > 1 else ""
+                self.type_text(txt)
+                time.sleep(ddelay / 1000.0)
+            else:
+                parts = ln.split()
+                self.combo(parts)
+                time.sleep(ddelay / 1000.0)
+            i += 1
+        self.log("Script ducky terminado")
+
+    # ---------- jiggle ----------
+    def toggle_jiggle(self):
+        if not self.jiggle_stop.is_set():
+            self.jiggle_stop.set()
+            self.log("Jiggle detenido")
+            return
+        self.jiggle_stop.clear()
+        threading.Thread(target=self._jiggle, daemon=True).start()
+        self.log("Jiggle activo (el ratón se mueve solo cada 20 s)")
+
+    def _jiggle(self):
+        while not self.jiggle_stop.is_set():
+            try:
+                self.send_mouse(0, 2, 2, 0)
+                time.sleep(0.4)
+                self.send_mouse(0, -2, -2, 0)
+            except Exception:
+                pass
+            time.sleep(20)
+
+    # ---------- UI ----------
+    def screen_main(self, ui, api, state):
+        bonded = self.bonded()
+        rows = []
+        for addr, nm in bonded[:12]:
+            rows.append(ui.function_row(
+                title=nm or addr,
+                description=addr + ("  ← objetivo" if addr == self.target_addr else ""),
+                icon="bluetooth",
+                on_click=lambda a=addr: self.set_target(a),
+            ))
+        type_now = str(self.get_setting("type_now", "") or "")
+        ducky = str(self.get_setting("ducky", "GUI r\nDELAY 500\nSTRING notepad\nENTER\nDELAY 600\nSTRING hola desde PcPwner\nENTER") or "")
+        return ui.scaffold(
+            title="PcPwner",
+            content=ui.column([
+                ui.card([
+                    ui.text("Estado: %s" % self.status, "titleSmall"),
+                    ui.text(
+                        "Tu móvil se convierte en teclado + ratón por Bluetooth.\n"
+                        "El PRIMER emparejamiento muestra el aviso de Windows (no se puede "
+                        "ocultar); las reconexiones posteriores son silenciosas, sin ninguna "
+                        "notificación en el PC.\n"
+                        "Para reconectar sin avisos: empareja una vez y deja el objetivo guardado.",
+                        "bodySmall",
+                    ),
+                ]),
+                ui.card([
+                    ui.text_field(value=str(self.get_setting("name", "Teclado Bluetooth") or "Teclado Bluetooth"),
+                                  on_change=lambda v: self.set_setting("name", v),
+                                  label="Nombre que verá el PC"),
+                    ui.button("Iniciar HID", self.start_hid, style="filled"),
+                ]),
+                ui.card([
+                    ui.text("PC objetivo (emparejados)", "titleMedium"),
+                    ui.text_field(value=self.target_addr,
+                                  on_change=lambda v: (self.set_setting("target", v), setattr(self, "target_addr", v)),
+                                  label="Dirección MAC del PC"),
+                    ui.button("Conectar", lambda: self.set_target(self.target_addr), style="tonal"),
+                ] + (rows or [ui.text("Abre el Bluetooth de tu móvil y empareja el PC una vez", "bodySmall")])),
+                ui.card([
+                    ui.text("Escribir ahora", "titleMedium"),
+                    ui.text_field(value=type_now,
+                                  on_change=lambda v: self.set_setting("type_now", v),
+                                  label="Texto a teclear en el PC"),
+                    ui.button("Teclear", lambda: (self.type_text(self.get_setting("type_now", "") or ""),), style="filled"),
+                ]),
+                ui.card([
+                    ui.text("Script ducky (rápido)", "titleMedium"),
+                    ui.text_field(value=ducky, on_change=lambda v: self.set_setting("ducky", v),
+                                  label="Ducky Script"),
+                    ui.button("Ejecutar script", lambda: self.run_ducky(self.get_setting("ducky", "") or ""), style="filled"),
+                    ui.button("Ratón", lambda: self.navigate("mouse"), style="tonal"),
+                    ui.button("Multimedia", lambda: self.navigate("media"), style="tonal"),
+                ]),
+                ui.card([ui.log_panel("\n".join(self.log_lines[-10:]), max_height=110)]),
+            ], padding=16, spacing=12),
+        )
+
+    def screen_mouse(self, ui, api, state):
+        sp = int(self.get_setting("speed", 10) or 10)
+        def mv(dx, dy):
+            self.send_mouse(0, dx, dy, 0)
+        return ui.scaffold(
+            title="Ratón",
+            show_back=True,
+            content=ui.column([
+                ui.card([
+                    ui.text("Mueve el ratón del PC con los botones", "bodySmall"),
+                    ui.slider(value=sp, on_change=lambda v: self.set_setting("speed", int(v)),
+                              minimum=2, maximum=40,
+                              title="Velocidad (px por paso)"),
+                ]),
+                ui.card([
+                    ui.row([ui.button("⭡", lambda: mv(0, -sp)),
+                            ui.button("⭣", lambda: mv(0, sp))], spacing=20),
+                    ui.row([ui.button("⭠", lambda: mv(-sp, 0)),
+                            ui.button("⭢", lambda: mv(sp, 0))], spacing=20),
+                ]),
+                ui.card([
+                    ui.row([
+                        ui.button("Clic izq", lambda: (self.send_mouse(1, 0, 0, 0), self.send_mouse(0, 0, 0, 0))),
+                        ui.button("Clic der", lambda: (self.send_mouse(2, 0, 0, 0), self.send_mouse(0, 0, 0, 0))),
+                    ], spacing=8),
+                    ui.row([
+                        ui.button("Rueda ⭡", lambda: self.send_mouse(0, 0, 0, 3)),
+                        ui.button("Rueda ⭣", lambda: self.send_mouse(0, 0, 0, -3)),
+                    ], spacing=8),
+                ]),
+                ui.card([
+                    ui.button("Jiggle ON/OFF (mover solo)", self.toggle_jiggle, style="tonal"),
+                    ui.text("Útil para que el PC no se duerma ni se bloquee", "bodySmall"),
+                ]),
+            ], padding=16, spacing=12),
+        )
+
+    def screen_media(self, ui, api, state):
+        def c(name):
+            return lambda: self.send_consumer(CONSUMER[name])
+        return ui.scaffold(
+            title="Multimedia",
+            show_back=True,
+            content=ui.column([
+                ui.card([
+                    ui.row([
+                        ui.button("⏮", c("prev")),
+                        ui.button("⏯", c("play")),
+                        ui.button("⏭", c("next")),
+                    ], spacing=8),
+                    ui.row([
+                        ui.button("Vol −", c("vol-")),
+                        ui.button("Silencio", c("mute")),
+                        ui.button("Vol +", c("vol+")),
+                    ], spacing=8),
+                ]),
+                ui.card([
+                    ui.row([
+                        ui.button("Suspender", c("sleep")),
+                        ui.button("Despertar", c("wake")),
+                    ], spacing=8),
+                    ui.text("Despertar funciona si el PC lo permite desde Bluetooth", "bodySmall"),
+                ]),
+            ], padding=16, spacing=12),
+        )

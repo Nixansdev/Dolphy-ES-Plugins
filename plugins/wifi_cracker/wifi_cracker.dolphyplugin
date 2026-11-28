@@ -1,0 +1,506 @@
+__id__ = "wifi_cracker"
+__name__ = "Wifi Cracker"
+__version__ = "1.0.0"
+__author__ = "Ollie Bench"
+__description__ = "Auditoría offline de claves WPA/WPA2: parsea capturas pcap/hccapx/22000 y crackea el handshake por diccionario o fuerza bruta"
+__icon__ = "rounded:key"
+__permissions__ = ["wifi", "files"]
+
+import hashlib
+import hmac
+import struct
+import threading
+import time
+import json
+import itertools
+
+WORDLIST = [
+    "12345678", "123456789", "1234567890", "123456789a", "password", "password1",
+    "qwerty", "qwerty123", "abc123", "11111111", "00000000", "88888888", "87654321",
+    "iloveyou", "princess", "dragon", "monkey", "sunshine", "superman", "batman",
+    "letmein", "trustno1", "master", "welcome", "welcome1", "admin", "administrator",
+    "root", "toor", "default", "changeme", "secret", "secreto", "clave", "contraseña",
+    "internet", "internet1", "wifi", "wifi1234", "wifi2024", "router", "router1",
+    "hogar", "familia", "familia1", "casa", "micasa", "casa1234", "casa2023", "casa2024",
+    "casa2025", "vecino", "pepe", "maria", "carlos", "juan", "laura", "ana", "pablo",
+    "lucia", "david", "sergio", "andres", "pedro", "luis", "miguel", "jose", "francisco",
+    "antonia", "carmen", "isabel", "rosa", "manolo", "paquito", "juanito", "pepito",
+    "mama", "papa", "perro", "gato", "perrito", "gatito", "barcelona", "madrid",
+    "sevilla", "valencia", "realmadrid", "barca", "futbol", "campeones", "amor",
+    "corazon", "tequiero", "teamo", "felicidad", "estrella", "luna", "sol",
+    "nombre", "apellido", "telefono", "movil", "iphone", "samsung", "xiaomi",
+    "andres123", "juan123", "maria123", "carlos123", "123456", "654321", "112233",
+    "121212", "147258", "159357", "123123", "222222", "555555", "666666", "777777",
+    "999999", "a123456", "abc12345", "1q2w3e4r", "1q2w3e", "q1w2e3r4", "qazwsx",
+    "zxcvbnm", "asdfgh", "pokemon", "naruto", "goku", "pepsi", "cocacola", "doritos",
+    "honduras", "nicaragua", "guatemala", "panama", "mexico", "colombia", "venezuela",
+    "argentina", "chile", "peru", "ecuador", "bolivia", "paraguay", "uruguay",
+    "españa", "andorra", "dominicana", "cubano", "puertorico", "costarica",
+    "miamor", "yosoy", "tupapa", "mimama", "mimadre", "mipadre", "hermano", "hermana",
+    "abuela", "abuelo", "tia", "tio", "primo", "sobrino", "cumple", "cumpleaños",
+    "navidad", "verano", "invierno", "playa", "montaña", "ciudad", "pueblo",
+    "hotspot", "tethering", "movistar", "vodafone", "orange", "jazztele", "digi",
+    "movistar123", "vodafone123", "orange123", "jazztele123", "wifi12345",
+    "12345678901", "123456789012", "1029384756", "qwertyuiop", "asdfghjkl",
+]
+
+
+class WifiCracker(BasePlugin):
+    def __init__(self):
+        super().__init__()
+        self.stop_event = threading.Event()
+        self.running = False
+        self.log_lines = []
+        self.handshake = None
+        self.tested = 0
+        self.current = ""
+        self.found = None
+        self.rate = 0
+        self.t0 = 0.0
+
+    def on_plugin_load(self):
+        self.add_module(
+            title="Wifi Cracker",
+            description="Crackea handshakes WPA/WPA2 en el móvil: diccionario, híbrido y fuerza bruta",
+            icon="key",
+            screen="main",
+            section="OTHER",
+        )
+
+    def on_plugin_unload(self):
+        self.stop_event.set()
+
+    def log(self, msg):
+        self.log_lines.append(time.strftime("%H:%M:%S") + "  " + str(msg))
+        self.log_lines = self.log_lines[-60:]
+        try:
+            self.refresh()
+        except Exception:
+            pass
+
+    # ---------- PRF / PMK / MIC ----------
+    @staticmethod
+    def prf512(key, label, data):
+        blen = 64
+        i = 0
+        r = b""
+        while len(r) < 64:
+            i += 1
+            r += hmac.new(key, label + bytes([0]) + data + bytes([i]), hashlib.sha1).digest()
+        return r[:64]
+
+    def pmk(self, password, ssid):
+        return hashlib.pbkdf2_hmac("sha1", password.encode("utf-8", "ignore"), ssid, 4096, 32)
+
+    def check_pass(self, password):
+        h = self.handshake
+        pmk = self.pmk(password, h["ssid"])
+        if h.get("pmkid"):
+            want = h["pmkid"]
+            got = hmac.new(pmk, b"PMK Name" + h["aa"] + h["sa"], hashlib.sha1).digest()[:16]
+            if got == want:
+                return True
+        if h.get("anonce") and h.get("snonce"):
+            b = min(h["aa"], h["sa"]) + max(h["aa"], h["sa"]) + min(h["anonce"], h["snonce"]) + max(h["anonce"], h["snonce"])
+            ptk = self.prf512(pmk, b"Pairwise key expansion", b)
+            kck = ptk[:16]
+            frame = bytearray(h["eapol"])
+            off = h["mic_off"]
+            for i in range(16):
+                frame[off + i] = 0
+            got = hmac.new(kck, bytes(frame), hashlib.sha1).digest()[:16]
+            if got == h["keymic"]:
+                return True
+        return False
+
+    # ---------- parseo pcap ----------
+    def parse_pcap(self, data, ssid_hint):
+        try:
+            magic = data[:4]
+            if magic == b"\xd4\xc3\xb2\xa1":
+                le = False
+            elif magic == b"\xa1\xb2\xc3\xd4":
+                le = True
+            else:
+                return None, "Cabecera pcap no reconocida"
+            linktype = struct.unpack("<I" if le else ">I", data[20:24])[0]
+            off = 24
+            ssid = ssid_hint.encode() if ssid_hint else b""
+            best = None
+            while off + 16 <= len(data):
+                if le:
+                    incl = struct.unpack("<I", data[off + 8:off + 12])[0]
+                else:
+                    incl = struct.unpack(">I", data[off + 8:off + 12])[0]
+                pkt = data[off + 16:off + 16 + incl]
+                off += 16 + incl
+                if linktype == 1:
+                    self.parse_eth(pkt, m1)
+                else:
+                    self.parse_radiotap(pkt, m1)
+                if not ssid and getattr(self, "_ssid_found", b""):
+                    ssid = self._ssid_found
+            # emparejar M1 y M2
+            for entry in list(m1.values()):
+                if entry.get("snonce") and entry.get("anonce"):
+                    best = dict(entry)
+                    best["ssid"] = ssid or ssid_hint.encode() or b""
+                    break
+            return best, None
+        except Exception as e:
+            return None, "Error parseando pcap: %s" % e
+
+    def parse_eth(self, pkt, m1):
+        if len(pkt) < 14 or pkt[12:14] != b"\x88\x8e":
+            return
+        src = pkt[6:12]
+        dst = pkt[0:6]
+        blob = pkt[14:]
+        self.parse_eapol(blob, src, dst, m1)
+
+    def parse_radiotap(self, pkt, m1):
+        if len(pkt) < 4:
+            return
+        rt_len = struct.unpack("<H", pkt[2:4])[0]
+        frame = pkt[rt_len:]
+        if len(frame) < 24:
+            return
+        fc = frame[0]
+        ftype = (fc >> 2) & 0x3
+        if ftype == 0:  # management -> beacon/probe response SSID
+            tags = frame[24:]
+            i = 0
+            while i + 2 <= len(tags):
+                num, ln = tags[i], tags[i + 1]
+                if num == 0 and i + 2 + ln <= len(tags):
+                    self._ssid_found = tags[i + 2:i + 2 + ln]
+                    return
+                i += 2 + ln
+        elif ftype == 2:  # data -> posible EAPOL
+            if len(frame) < 26:
+                return
+            llc = frame[24:26]
+            blob = None
+            if llc == b"\xaa\xaa" and frame[26:30] == b"\x03\x00\x00\x00":
+                blob = frame[30:]
+            elif frame[24:26] == b"\x88\x8e":
+                blob = frame[26:]
+            if blob:
+                src = frame[10:16]
+                dst = frame[4:10]
+                self.parse_eapol(blob, src, dst, m1)
+
+    def parse_eapol(self, blob, src, dst, m1):
+        # busca el descriptor de clave RSN (desc_type=2 tras cabeceras)
+        off = 0
+        if len(blob) >= 4 and blob[1] == 0x03:
+            off = 4  # 802.1X header version/type/len
+        if off + 1 > len(blob):
+            return
+        desc = blob[off]
+        if desc != 2:
+            return
+        d = off + 1
+        if d + 95 > len(blob):
+            return
+        key_info = struct.unpack("<H", blob[d:d + 2])[0]
+        nonce = blob[d + 12:d + 44]
+        keymic = blob[d + 76:d + 92]
+        keyid = blob[d + 68:d + 76]
+        mic_present = bool(key_info & 0x008)
+        pairwise = bool(key_info & 0x002)
+        if not pairwise:
+            return
+        if not mic_present:
+            if nonce != b"\x00" * 32:
+                m1.setdefault(src.hex(), {})["anonce"] = nonce
+                m1[src.hex()]["aa"] = src
+                m1[src.hex()]["sa"] = dst
+                m1[src.hex()]["eapol"] = None
+            return
+        # M2/M3: MIC presente
+        mac = src.hex()
+        entry = m1.get(mac, {})
+        entry["snonce"] = nonce
+        entry["keymic"] = keymic
+        entry["eapol"] = blob
+        entry["mic_off"] = d + 76
+        entry["sa"] = src
+        entry["aa"] = dst
+        m1[mac] = entry
+
+    # ---------- parseo hccapx / 22000 ----------
+    def parse_hccapx(self, data):
+        if data[:4] != b"HCPX":
+            return None, "No es hccapx"
+        off = 4
+        recs = []
+        while off + 392 <= len(data):
+            essid = data[off:off + 36].split(b"\x00")[0]
+            mac_ap = data[off + 36:off + 42]
+            mac_sta = data[off + 42:off + 48]
+            snonce = data[off + 48:off + 80]
+            anonce = data[off + 80:off + 112]
+            eapol = data[off + 112:off + 368]
+            eapol_len = struct.unpack("<I", data[off + 368:off + 372])[0]
+            keymic = data[off + 376:off + 392]
+            eapol = eapol[:eapol_len]
+            recs.append({
+                "ssid": essid, "aa": mac_ap, "sa": mac_sta,
+                "anonce": anonce, "snonce": snonce,
+                "eapol": eapol, "mic_off": 81, "keymic": keymic,
+            })
+            off += 392
+        return recs[0] if recs else None, None
+
+    def parse_22000(self, text):
+        for line in text.splitlines():
+            line = line.strip()
+            if not line.startswith("WPA*"):
+                continue
+            p = line.split("*")
+            try:
+                if p[1] == "01" and len(p) >= 6:
+                    return {
+                        "pmkid": bytes.fromhex(p[2]),
+                        "aa": bytes.fromhex(p[3]),
+                        "sa": bytes.fromhex(p[4]),
+                        "ssid": bytes.fromhex(p[5]),
+                    }, None
+                if p[1] == "02" and len(p) >= 8:
+                    eapol = bytes.fromhex(p[7])
+                    d = 5
+                    snonce = eapol[d + 12:d + 44]
+                    keymic = eapol[d + 76:d + 92]
+                    return {
+                        "aa": bytes.fromhex(p[3]),
+                        "sa": bytes.fromhex(p[4]),
+                        "ssid": bytes.fromhex(p[5]),
+                        "anonce": bytes.fromhex(p[6]),
+                        "snonce": snonce,
+                        "eapol": eapol,
+                        "mic_off": d + 76,
+                        "keymic": keymic,
+                    }, None
+            except Exception as e:
+                return None, "Línea 22000 inválida: %s" % e
+        return None, "No hay handshakes WPA*01/02 en el archivo"
+
+    # ---------- carga ----------
+    def load_file(self, path, ssid):
+        try:
+            from java.io import File
+            f = File(path.strip())
+            if not f.exists():
+                return None, "Archivo no encontrado: %s" % path
+            raw = open(f, "rb").read()
+        except Exception as e:
+            return None, "No se pudo leer: %s" % e
+        low = path.lower()
+        if low.endswith(".gz"):
+            try:
+                import gzip
+                raw = gzip.decompress(raw)
+            except Exception as e:
+                return None, "gzip inválido: %s" % e
+        if raw[:4] == b"HCPX":
+            return self.parse_hccapx(raw)
+        try:
+            text = raw.decode("utf-8", "ignore")
+            if "WPA*" in text[:200]:
+                return self.parse_22000(text)
+        except Exception:
+            pass
+        return self.parse_pcap(raw, ssid)
+
+    # ---------- ataque ----------
+    def start(self):
+        if self.running:
+            self.stop_event.set()
+            self.running = False
+            self.log("Detenido")
+            return
+        path = str(self.get_setting("path", "") or "").strip()
+        if not path:
+            self.log("Pon la ruta del archivo de captura")
+            return
+        h, err = self.load_file(path, str(self.get_setting("ssid", "") or ""))
+        if err or not h:
+            self.log(err or "No se encontró handshake")
+            return
+        self.handshake = h
+        self.found = None
+        self.tested = 0
+        self.current = ""
+        self.stop_event.clear()
+        self.running = True
+        self.t0 = time.time()
+        mode = self.get_setting("mode", "dict") or "dict"
+        self.log("Handshake cargado — SSID: %s" % h.get("ssid", b"?").decode("utf-8", "ignore"))
+        self.log("Modo: %s" % mode)
+        if mode == "dict":
+            words = list(WORDLIST)
+            extra = str(self.get_setting("wordlist_path", "") or "").strip()
+            if extra:
+                try:
+                    from java.io import File
+                    words += [w.strip() for w in open(File(extra), encoding="utf-8", errors="ignore") if w.strip()]
+                except Exception as e:
+                    self.log("Lista extra no leída: %s" % e)
+            words = list(dict.fromkeys(words))
+            self.log("Diccionario: %d palabras" % len(words))
+            t = threading.Thread(target=self.run_dict, args=(words,), daemon=True)
+        elif mode == "hybrid":
+            words = list(dict.fromkeys(WORDLIST))
+            self.log("Híbrido: %d palabras + 00-99" % len(words))
+            t = threading.Thread(target=self.run_hybrid, args=(words,), daemon=True)
+        else:
+            charset = {
+                "digits": "0123456789",
+                "lower": "abcdefghijklmnopqrstuvwxyz",
+                "lowerdigits": "abcdefghijklmnopqrstuvwxyz0123456789",
+                "alnum": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+                "printable": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~",
+            }[str(self.get_setting("charset", "digits") or "digits")]
+            mn = int(self.get_setting("minlen", 8))
+            mx = int(self.get_setting("maxlen", 8))
+            self.log("Fuerza bruta: %d-%d con %d símbolos" % (mn, mx, len(charset)))
+            t = threading.Thread(target=self.run_brute, args=(charset, mn, mx), daemon=True)
+        t.start()
+
+    def progress(self, cand):
+        self.tested += 1
+        self.current = cand
+        now = time.time()
+        if now - self.t0 > 0:
+            self.rate = int(self.tested / (now - self.t0))
+        if self.tested % 4000 == 0:
+            try:
+                self.refresh()
+            except Exception:
+                pass
+
+    def run_dict(self, words):
+        try:
+            for w in words:
+                if self.stop_event.is_set():
+                    return
+                self.progress(w)
+                if self.check_pass(w):
+                    self.win(w)
+                    return
+            self.log("Diccionario agotado sin resultado")
+            self.running = False
+        except Exception as e:
+            self.log("Error: %s" % e)
+            self.running = False
+
+    def run_hybrid(self, words):
+        try:
+            for w in words:
+                for n in range(100):
+                    if self.stop_event.is_set():
+                        return
+                    cand = "%s%02d" % (w, n)
+                    self.progress(cand)
+                    if self.check_pass(cand):
+                        self.win(cand)
+                        return
+            self.log("Híbrido agotado sin resultado")
+            self.running = False
+        except Exception as e:
+            self.log("Error: %s" % e)
+            self.running = False
+
+    def run_brute(self, charset, mn, mx):
+        try:
+            for ln in range(mn, mx + 1):
+                for i, combo in enumerate(itertools.product(charset, repeat=ln)):
+                    if self.stop_event.is_set():
+                        return
+                    cand = "".join(combo)
+                    self.progress(cand)
+                    if self.check_pass(cand):
+                        self.win(cand)
+                        return
+            self.log("Fuerza bruta agotada sin resultado")
+            self.running = False
+        except Exception as e:
+            self.log("Error: %s" % e)
+            self.running = False
+
+    def win(self, key):
+        self.found = key
+        self.set_setting("last_key", key)
+        self.running = False
+        self.log("¡CLAVE ENCONTRADA!")
+        try:
+            self.refresh()
+        except Exception:
+            pass
+
+    # ---------- UI ----------
+    def screen_main(self, ui, api, state):
+        found = self.found
+        return ui.scaffold(
+            title="Wifi Cracker",
+            content=ui.column([
+                ui.card([
+                    ui.text("Auditoría de claves WPA/WPA2 offline", "titleMedium"),
+                    ui.text(
+                        "Carga una captura .pcap/.cap (o .hccapx/.22000 de hashcat) con un "
+                        "handshake EAPOL o PMKID y crackea aquí mismo. La captura se hace con "
+                        "otro hardware (monitor mode no existe en Android); el crack sí va en el móvil.",
+                        "bodySmall",
+                    ),
+                ]),
+                ui.card([
+                    ui.text_field(value=str(self.get_setting("path", "") or ""),
+                                  on_change=lambda v: self.set_setting("path", v.strip()),
+                                  label="Ruta del archivo (.cap/.pcap/.hccapx/.22000)"),
+                    ui.text_field(value=str(self.get_setting("ssid", "") or ""),
+                                  on_change=lambda v: self.set_setting("ssid", v.strip()),
+                                  label="SSID (si el pcap no trae beacon)"),
+                    ui.button_group(
+                        options=["dict", "hybrid", "brute"],
+                        selected=self.get_setting("mode", "dict") or "dict",
+                        on_select=self.set_mode,
+                    ),
+                ]),
+                ui.card([
+                    ui.text_field(value=str(self.get_setting("wordlist_path", "") or ""),
+                                  on_change=lambda v: self.set_setting("wordlist_path", v.strip()),
+                                  label="Lista de palabras extra (opcional)"),
+                    ui.dropdown(
+                        options=["digits", "lower", "lowerdigits", "alnum", "printable"],
+                        selected=self.get_setting("charset", "digits") or "digits",
+                        on_select=lambda v: self.set_setting("charset", v),
+                        label="Charset fuerza bruta",
+                    ),
+                    ui.slider(value=float(self.get_setting("minlen", 8)),
+                              on_change=lambda v: self.set_setting("minlen", int(v)),
+                              minimum=1, maximum=12, steps=11, title="Longitud mínima"),
+                    ui.slider(value=float(self.get_setting("maxlen", 8)),
+                              on_change=lambda v: self.set_setting("maxlen", int(v)),
+                              minimum=1, maximum=12, steps=11, title="Longitud máxima"),
+                ]),
+                ui.card([
+                    ui.button("Iniciar crack" if not self.running else "PARAR",
+                              self.start, style="filled" if not self.running else "tonal"),
+                    ui.text(
+                        "Probadas: %d   |   Velocidad: %d claves/s   |   Actual: %s"
+                        % (self.tested, self.rate, self.current[:28] if self.current else "-"),
+                        "bodySmall",
+                    ),
+                    ui.text(
+                        "CLAVE: %s" % (found if found else "-"),
+                        "headlineSmall",
+                        color="success" if found else None,
+                    ),
+                ]),
+                ui.card([ui.log_panel("\n".join(self.log_lines[-16:]), max_height=150)]),
+            ], padding=16, spacing=12),
+        )
+
+    def set_mode(self, v):
+        self.set_setting("mode", v)

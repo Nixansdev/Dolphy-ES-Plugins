@@ -1,0 +1,519 @@
+__id__ = "lan_sniper"
+__name__ = "LAN Sniper"
+__version__ = "1.0.0"
+__author__ = "Ollie Bench"
+__description__ = "Mapa completo de la red: todos los dispositivos con tipo e icono, fabricante, servicios, credenciales por defecto y panel de administración"
+__icon__ = "rounded:lan"
+__permissions__ = ["network", "files", "wifi"]
+
+import socket
+import threading
+import time
+import re
+import base64
+import json
+import struct
+
+PORTS = [21, 22, 23, 53, 80, 139, 443, 445, 515, 554, 631, 8080, 8000, 8443,
+         9000, 9100, 3389, 5000, 8008, 8888, 2323, 8899, 37777, 62078, 1883]
+
+CREDS = [
+    ("admin", "admin"), ("admin", ""), ("admin", "1234"), ("admin", "12345"),
+    ("admin", "123456"), ("admin", "12345678"), ("admin", "1234567890"),
+    ("admin", "password"), ("admin", "1111"), ("admin", "0000"), ("admin", "666666"),
+    ("admin", "888888"), ("admin", "54321"), ("admin", "epicrouter"), ("admin", "hitron"),
+    ("admin", "cusadmin"), ("admin", "motorola"), ("admin", "telecomadmin"),
+    ("admin", "nE7jA%5m"), ("admin", "zhongxing"), ("admin", "zte521"), ("admin", "airlive"),
+    ("admin", "meinsm"), ("admin", "7ujMko0admin"), ("admin", "5up"), ("admin", "hi3518"),
+    ("admin", "vizxv"), ("admin", "juantech"), ("admin", "ipcam"), ("admin", "system"),
+    ("admin", "smcadmin"), ("admin", "netgear"), ("admin", "dare"),
+    ("root", "root"), ("root", "pass"), ("root", "12345"), ("root", "123456"),
+    ("root", "888888"), ("root", "666666"), ("root", "vizxv"), ("root", "juantech"),
+    ("root", "icatch99"), ("root", "hkipc2016"), ("root", "jvc"), ("root", "anko"),
+    ("root", "7ujMko0vizxv"), ("root", "1234567890"),
+    ("user", "user"), ("service", "service"), ("guest", "guest"), ("operator", "operator"),
+    ("888888", "888888"), ("666666", "666666"), ("1111", "1111"), ("default", "default"),
+    ("ubnt", "ubnt"), ("cisco", "cisco"), ("support", "support"), ("tech", "tech"),
+    ("Admin", "123456"), ("admin", "qwerty"), ("admin", "p@ssw0rd"), ("admin", "supervisor"),
+]
+
+OUI = {
+    "3c:5a:b4": "Google", "3c:28:6d": "Google", "f4:f5:d8": "Google", "70:3a:cb": "Google",
+    "a4:77:33": "Google", "54:60:09": "Google", "d8:3a:dd": "Google",
+    "f0:18:98": "Apple", "f0:b0:e7": "Apple", "a4:83:e7": "Apple", "a8:5c:2c": "Apple",
+    "f4:f1:5a": "Apple", "38:ca:da": "Apple", "ac:bc:32": "Apple", "e0:b5:2d": "Apple",
+    "3c:22:fb": "Apple", "40:cb:c0": "Apple", "f0:98:9d": "Apple",
+    "78:02:f8": "Samsung", "18:26:66": "Samsung", "e4:32:cb": "Samsung", "84:98:66": "Samsung",
+    "8c:79:f5": "Samsung", "b0:39:56": "Samsung", "d4:6a:6a": "Samsung", "fc:19:d0": "Samsung",
+    "f4:0f:1b": "Xiaomi", "64:cc:2e": "Xiaomi", "28:6c:07": "Xiaomi", "9c:99:a0": "Xiaomi",
+    "78:11:dc": "Xiaomi", "d0:d0:03": "Xiaomi", "50:64:2b": "Xiaomi", "20:82:c0": "Xiaomi",
+    "a4:50:46": "Xiaomi", "8c:53:c3": "Xiaomi",
+    "bc:67:1c": "Huawei", "fc:48:ef": "Huawei", "94:9f:3e": "Huawei", "04:bd:88": "Huawei",
+    "48:46:fb": "Huawei", "ac:e2:15": "Huawei", "e0:24:7f": "Huawei",
+    "50:c7:bf": "TP-Link", "ec:08:6b": "TP-Link", "c0:25:a2": "TP-Link", "a4:2b:b0": "TP-Link",
+    "f4:f2:6d": "TP-Link", "b0:be:76": "TP-Link", "60:32:b1": "TP-Link",
+    "f0:9f:c2": "Ubiquiti", "24:a4:3c": "Ubiquiti", "78:8a:20": "Ubiquiti", "e0:63:da": "Ubiquiti",
+    "d0:21:f9": "Ubiquiti", "fc:ec:da": "Ubiquiti",
+    "3c:84:6a": "Hikvision", "44:19:b6": "Hikvision", "c0:56:e3": "Hikvision", "54:c4:15": "Hikvision",
+    "e0:50:8b": "Hikvision", "b4:a3:82": "Hikvision",
+    "3c:ef:8c": "Dahua", "a0:bd:1d": "Dahua", "e0:5a:9f": "Dahua", "4c:11:bf": "Dahua",
+    "00:40:8c": "Axis", "ac:cc:8e": "Axis", "b8:a4:4f": "Axis",
+    "28:63:36": "Sony", "ac:9b:0a": "Sony", "78:84:3c": "Sony", "04:5d:4b": "Sony",
+    "54:42:49": "Sony", "e8:be:81": "Sony",
+    "8c:f5:a3": "Samsung", "f4:7b:5e": "Samsung",
+    "40:31:3c": "LG", "20:17:42": "LG", "5c:b9:01": "LG", "cc:2d:8c": "LG",
+    "dc:0b:34": "LG", "e4:90:7e": "LG",
+    "14:7d:da": "Motorola", "f8:16:54": "Motorola", "78:d7:52": "Motorola", "40:5b:ad": "Motorola",
+    "28:18:78": "Motorola", "e0:63:e5": "Motorola",
+    "f4:bc:da": "Nokia", "18:0c:ac": "Nokia", "ac:bc:b5": "Nokia",
+    "a0:0b:ba": "Samsung", "08:37:3d": "Samsung",
+    "38:37:8b": "OnePlus", "c0:ee:fb": "OnePlus", "e0:1f:0a": "OnePlus",
+    "08:7b:12": "vivo", "f0:2f:74": "vivo", "cc:9f:35": "vivo",
+    "3c:a3:08": "OPPO", "e0:53:6a": "OPPO", "a0:47:d7": "OPPO",
+    "e0:cb:1d": "realme", "3c:d9:2b": "realme", "a8:51:5b": "realme",
+    "b8:27:eb": "Raspberry Pi", "dc:a6:32": "Raspberry Pi", "e4:5f:01": "Raspberry Pi",
+    "d8:3a:dd": "Raspberry Pi", "2c:cf:67": "Raspberry Pi",
+    "24:0a:c4": "Espressif", "30:ae:a4": "Espressif", "ec:fa:bc": "Espressif", "a4:cf:12": "Espressif",
+    "c8:2b:96": "Espressif", "60:01:94": "Espressif", "48:3f:da": "Espressif",
+    "e0:db:55": "Dell", "18:03:73": "Dell", "34:17:eb": "Dell", "f8:bc:12": "Dell",
+    "b8:2a:72": "Dell", "d0:94:66": "Dell", "54:bf:64": "Dell",
+    "3c:52:82": "HP", "e4:11:5b": "HP", "70:5a:0f": "HP", "b0:5a:da": "HP",
+    "9c:b6:54": "HP", "d8:9d:67": "HP", "f8:b1:56": "HP",
+    "54:ee:75": "Lenovo", "08:6a:0a": "Lenovo", "a4:8c:db": "Lenovo", "8c:16:45": "Lenovo",
+    "c8:5b:76": "Lenovo", "e8:6a:64": "Lenovo", "f0:76:1c": "Lenovo",
+    "3c:18:a0": "Intel", "00:1b:21": "Intel", "34:13:e8": "Intel", "8c:70:5a": "Intel",
+    "a4:4c:c8": "Intel", "f8:34:41": "Intel",
+    "00:50:56": "VMware", "00:0c:29": "VMware", "00:05:69": "VMware", "00:1c:14": "VMware",
+    "50:46:5d": "ASUS", "04:d9:f5": "ASUS", "2c:56:dc": "ASUS", "40:16:7e": "ASUS",
+    "9c:5c:8e": "ASUS", "a8:5e:45": "ASUS", "f0:2f:a7": "ASUS",
+    "a4:2b:8c": "Netgear", "b0:39:56": "Netgear", "20:e5:2a": "Netgear", "e0:46:9a": "Netgear",
+    "b0:b2:8f": "D-Link", "c8:d3:a3": "D-Link", "f0:7d:68": "D-Link", "1c:7e:e5": "D-Link",
+    "4c:5e:0c": "ZTE", "98:2c:bc": "ZTE", "74:ea:3a": "ZTE",
+    "cc:6b:98": "Zyxel", "e8:de:27": "Zyxel", "00:1d:0f": "Zyxel", "5c:33:8e": "Zyxel",
+    "7c:d9:5c": "Cisco", "00:25:84": "Cisco", "f8:66:f2": "Cisco", "e8:65:49": "Cisco",
+    "00:15:6d": "Cisco", "d8:67:d9": "Cisco", "68:86:a7": "Cisco",
+    "cc:2d:21": "MikroTik", "4c:5e:0c": "MikroTik", "6c:3b:6b": "MikroTik", "dc:2c:6e": "MikroTik",
+    "24:18:1d": "MikroTik", "b8:69:f4": "MikroTik",
+    "44:4e:6d": "Brother", "00:80:77": "Brother", "30:05:5c": "Brother", "3c:2a:f4": "Brother",
+    "ac:16:2d": "Canon", "f4:81:39": "Canon", "2c:9e:fc": "Canon", "88:bf:d5": "Canon",
+    "44:d2:44": "Epson", "00:26:ab": "Epson", "a4:ee:57": "Epson", "9c:ae:d3": "Epson",
+    "c4:17:fe": "Arris", "44:e1:37": "Arris", "5c:e2:86": "Arris", "f0:9e:63": "Arris",
+    "48:3f:da": "TCL", "b4:1c:30": "TCL", "e0:4e:7a": "TCL", "f4:1f:c2": "TCL",
+    "00:1a:79": "Philips", "00:1e:df": "Philips", "a0:c9:a0": "Philips", "fc:8f:c4": "Philips",
+    "00:1b:fb": "Panasonic", "0c:8c:dc": "Panasonic", "44:6a:2e": "Panasonic", "d4:ea:0e": "Panasonic",
+    "b4:e6:2a": "Huawei", "04:5f:a7": "Huawei",
+    "f8:0d:ac": "Shinco", "00:e0:4c": "Realtek", "48:ee:0c": "Realtek", "52:54:00": "QEMU/KVM",
+    "b8:ae:ed": "Bosch", "00:07:5f": "Bosch", "54:14:a6": "Bosch",
+    "f8:ff:c2": "Honor", "94:05:b6": "Honor", "8c:aa:ce": "Honor",
+    "e8:2a:44": "Liteon", "00:1f:1f": "Nintendo", "58:2a:f7": "Nintendo", "9c:e6:35": "Nintendo",
+    "00:16:6c": "Sharp", "00:16:6b": "Sharp", "3c:1e:04": "Sharp",
+}
+
+
+class LanSniper(BasePlugin):
+    def __init__(self):
+        super().__init__()
+        self.stop_event = threading.Event()
+        self.running = False
+        self.log_lines = []
+        self.devices = {}
+        self.mdns_names = {}
+
+    def on_plugin_load(self):
+        self.add_module(
+            title="LAN Sniper",
+            description="Todos los dispositivos de la red con tipo, fabricante, servicios y credenciales por defecto",
+            icon="lan",
+            screen="main",
+            section="OTHER",
+        )
+        saved = self.get_setting("devices", None)
+        if saved:
+            try:
+                self.devices = json.loads(saved)
+            except Exception:
+                pass
+
+    def on_plugin_unload(self):
+        self.stop_event.set()
+
+    def log(self, msg):
+        self.log_lines.append(time.strftime("%H:%M:%S") + "  " + str(msg))
+        self.log_lines = self.log_lines[-60:]
+        try:
+            self.refresh()
+        except Exception:
+            pass
+
+    def save_devs(self):
+        self.set_setting("devices", json.dumps(self.devices))
+
+    # ---------- red ----------
+    def subnet_default(self):
+        custom = str(self.get_setting("subnet", "") or "").strip()
+        if custom:
+            if "/" not in custom:
+                custom += "/24"
+            return custom
+        try:
+            info = json.loads(str(self.api.getAndroid().netInterfacesJson()))
+            for it in info:
+                ip = it.get("ip") or it.get("address")
+                if ip and not str(ip).startswith("127.") and ":" not in str(ip):
+                    return str(ip).rsplit(".", 1)[0] + ".0/24"
+        except Exception:
+            pass
+        return "192.168.1.0/24"
+
+    def ip_range(self, cidr):
+        base, bits = cidr.split("/")
+        bits = int(bits)
+        octets = [int(x) for x in base.split(".")]
+        start = (octets[0] << 24) | (octets[1] << 16) | (octets[2] << 8) | octets[3]
+        n = 1 << min(32 - bits, 16)
+        for i in range(n):
+            v = start + i
+            yield "%d.%d.%d.%d" % ((v >> 24) & 255, (v >> 16) & 255, (v >> 8) & 255, v & 255)
+
+    # ---------- sondas ----------
+    def probe_port(self, ip, port):
+        try:
+            if port in (80, 8080, 8000, 8443, 8888):
+                return self.http_banner(ip, port)
+            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            s.settimeout(2.5)
+            s.connect((ip, port))
+            if port in (21, 22, 23, 2323):
+                s.send(b"\r\n")
+            time.sleep(0.3)
+            try:
+                banner = s.recv(256).decode(errors="ignore").strip().replace("\r", "").replace("\n", " ")
+            except Exception:
+                banner = ""
+            s.close()
+            if port == 554:
+                return {"service": "RTSP", "banner": banner}
+            label = {21: "FTP", 22: "SSH", 23: "Telnet", 53: "DNS", 139: "NetBIOS", 445: "SMB",
+                     515: "LPD/Impresora", 631: "IPP/Impresora", 9100: "Impresora JetDirect",
+                     3389: "RDP", 5000: "NAS/UPnP", 8008: "Chromecast/HTTP", 2323: "Telnet alt",
+                     8899: "Cámara", 37777: "Cámara (Dahua)", 62078: "iPhone/iOS", 1883: "MQTT/IoT"}.get(port, "TCP")
+            return {"service": label, "banner": banner[:80]}
+        except Exception:
+            return None
+
+    def http_banner(self, ip, port):
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            s.settimeout(3)
+            s.connect((ip, port))
+            s.sendall(("GET / HTTP/1.0\r\nHost: %s\r\nUser-Agent: Mozilla/5.0\r\nConnection: close\r\n\r\n" % ip).encode())
+            data = b""
+            while len(data) < 40000:
+                c = s.recv(4096)
+                if not c:
+                    break
+                data += c
+            s.close()
+            head, _, body = data.partition(b"\r\n\r\n")
+            first = head.split(b"\r\n")[0].decode(errors="ignore")
+            m = re.match(r"HTTP/\S+\s+(\d+)", first)
+            status = int(m.group(1)) if m else 0
+            server = ""
+            for line in head.split(b"\r\n")[1:]:
+                if line.lower().startswith(b"server:"):
+                    server = line.split(b":", 1)[1].decode(errors="ignore").strip()
+                    break
+            title = ""
+            tm = re.search(rb"<title[^>]*>([^<]*)</title>", body, re.I)
+            if tm:
+                title = tm.group(1).decode(errors="ignore").strip()[:60]
+            return {"service": "HTTP", "status": status, "server": server[:60], "title": title,
+                    "auth": status in (401, 403), "port": port}
+        except Exception:
+            return None
+
+    # ---------- mdns pasivo ----------
+    def mdns_listener(self):
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            s.bind(("0.0.0.0", 5353))
+            mreq = struct.pack("4sl", socket.inet_aton("224.0.0.251"), socket.INADDR_ANY)
+            s.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, mreq)
+            s.settimeout(1)
+            while not self.stop_event.is_set():
+                try:
+                    data, addr = s.recvfrom(4096)
+                    self.parse_mdns(data, addr[0])
+                except socket.timeout:
+                    continue
+                except Exception:
+                    time.sleep(1)
+            s.close()
+        except Exception as e:
+            self.log("mDNS no disponible en este móvil: %s" % e)
+
+    def parse_mdns(self, data, ip):
+        try:
+            qd = struct.unpack(">H", data[4:6])[0]
+            an = struct.unpack(">H", data[6:8])[0]
+            off = 12
+            for _ in range(qd):
+                off = self.skip_name(data, off) + 4
+            for _ in range(an):
+                off = self.skip_name(data, off)
+                if off + 10 > len(data):
+                    return
+                rtype, rclass, ttl, rdlen = struct.unpack(">HHIH", data[off:off + 10])
+                rdata = data[off + 10:off + 10 + rdlen]
+                off += 10 + rdlen
+                if rtype == 1 and len(rdata) == 4:
+                    a = ".".join(str(b) for b in rdata)
+                    self.mdns_names[a] = self.mdns_names.get(a, ip)
+        except Exception:
+            pass
+
+    def skip_name(self, data, off):
+        while off < len(data):
+            ln = data[off]
+            if ln == 0:
+                return off + 1
+            if ln & 0xC0 == 0xC0:
+                return off + 2
+            off += 1 + ln
+        return off
+
+    # ---------- clasificación ----------
+    def oui_of(self, mac):
+        mac = mac.lower()
+        if len(mac) >= 8:
+            return OUI.get(mac[:8], "")
+        return ""
+
+    def classify(self, dev):
+        ports = set(dev.get("ports", []))
+        services = [p["service"] for p in dev.get("details", [])]
+        joined = " ".join(services)
+        if 554 in ports or "Cámara" in joined or 37777 in ports or 8899 in ports:
+            return "cámara", "videocam"
+        if 631 in ports or 515 in ports or 9100 in ports or "Impresora" in joined:
+            return "impresora", "print"
+        if 445 in ports and (3389 in ports or 139 in ports):
+            return "PC Windows", "computer"
+        if 3389 in ports or ("SSH" in joined and 445 in ports):
+            return "ordenador", "computer"
+        if 445 in ports:
+            return "ordenador/NAS", "computer"
+        if 8008 in ports or "Chromecast" in joined:
+            return "TV/Chromecast", "smart_tv"
+        if 62078 in ports:
+            return "iPhone", "phone_iphone"
+        if 1883 in ports:
+            return "IoT", "memory"
+        if 53 in ports and (80 in ports or 23 in ports or 22 in ports):
+            return "router", "router"
+        if "NAS" in joined or 5000 in ports:
+            return "NAS", "storage"
+        if "FTP" in joined or "SSH" in joined or "Telnet" in joined:
+            return "dispositivo de red", "dns"
+        if "HTTP" in joined:
+            return "servicio web", "public"
+        return "dispositivo", "devices"
+
+    # ---------- credenciales ----------
+    def brute_http(self, ip, port):
+        for user, pw in CREDS:
+            if self.stop_event.is_set():
+                return None
+            try:
+                s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                s.settimeout(3)
+                s.connect((ip, port))
+                token = base64.b64encode(("%s:%s" % (user, pw)).encode()).decode()
+                req = ("GET / HTTP/1.0\r\nHost: %s\r\nAuthorization: Basic %s\r\nConnection: close\r\n\r\n" % (ip, token)).encode()
+                s.sendall(req)
+                data = s.recv(200)
+                s.close()
+                m = re.match(rb"HTTP/\S+\s+(\d+)", data)
+                if m and int(m.group(1)) == 200:
+                    return (user, pw)
+            except Exception:
+                pass
+        return None
+
+    # ---------- escaneo ----------
+    def start_scan(self):
+        if self.running:
+            self.stop_event.set()
+            self.running = False
+            self.log("Escaneo detenido")
+            return
+        self.stop_event.clear()
+        self.running = True
+        self.devices = {}
+        cidr = self.subnet_default()
+        self.log("Escaneando %s ..." % cidr)
+        threading.Thread(target=self.mdns_listener, daemon=True).start()
+        threading.Thread(target=self.scan_worker, args=(cidr,), daemon=True).start()
+
+    def scan_worker(self, cidr):
+        lock = threading.Lock()
+
+        def work(ip):
+            if self.stop_event.is_set():
+                return
+            open_ports = []
+            details = []
+            for port in PORTS:
+                if self.stop_event.is_set():
+                    return
+                res = self.probe_port(ip, port)
+                if res:
+                    open_ports.append(port)
+                    details.append(res)
+            if not open_ports:
+                return
+            dev = {"ip": ip, "ports": open_ports, "details": details,
+                   "creds": None, "hostname": self.mdns_names.get(ip, "")}
+            kind, icon = self.classify(dev)
+            dev["kind"] = kind
+            dev["icon"] = icon
+            http_port = next((p for p in open_ports if p in (80, 8080, 8000, 8443, 8888)), None)
+            if http_port:
+                creds = self.brute_http(ip, http_port)
+                if creds:
+                    dev["creds"] = list(creds)
+            with lock:
+                self.devices[ip] = dev
+                self.save_devs()
+            self.log("%s — %s (%d puertos)%s" % (ip, kind, len(open_ports),
+                                                 " — creds %s/%s" % tuple(dev["creds"]) if dev["creds"] else ""))
+            try:
+                self.refresh()
+            except Exception:
+                pass
+
+        threads = []
+        for ip in self.ip_range(cidr):
+            if self.stop_event.is_set():
+                break
+            t = threading.Thread(target=work, args=(ip,), daemon=True)
+            t.start()
+            threads.append(t)
+            while sum(1 for x in threads if x.is_alive()) >= 30:
+                time.sleep(0.1)
+        for t in threads:
+            t.join()
+        self.running = False
+        self.log("Escaneo terminado: %d dispositivos" % len(self.devices))
+
+    # ---------- UI ----------
+    def open_panel(self, ip):
+        dev = self.devices.get(ip, {})
+        http_port = next((p for p in dev.get("ports", []) if p in (80, 8080, 8000, 8443, 8888)), 80)
+        if dev.get("creds"):
+            url = "http://%s:%s@%s:%d/" % (dev["creds"][0], dev["creds"][1], ip, http_port)
+        else:
+            url = "http://%s:%d/" % (ip, http_port)
+        self.set_setting("panel_url", url)
+        self.set_setting("panel_ip", ip)
+        self.navigate("panel")
+
+    def open_detail(self, ip):
+        self.set_setting("detail_ip", ip)
+        self.navigate("detail")
+
+    def screen_main(self, ui, api, state):
+        rows = []
+        for ip in list(self.devices.keys())[:40]:
+            dev = self.devices[ip]
+            rows.append(ui.card([
+                ui.row([
+                    ui.icon(dev.get("icon", "devices"), size=30),
+                    ui.column([
+                        ui.text("%s  (%s)" % (ip, dev.get("kind", "?")), "titleSmall"),
+                        ui.text(
+                            "puertos: %s%s%s"
+                            % (",".join(str(p) for p in dev.get("ports", [])),
+                               "   creds: %s/%s" % tuple(dev["creds"]) if dev.get("creds") else "",
+                               "   %s" % dev.get("hostname") if dev.get("hostname") else ""),
+                            "bodySmall",
+                        ),
+                    ], fill_max_size=True),
+                ]),
+                ui.row([
+                    ui.button("Panel", lambda: self.open_panel(ip), style="tonal"),
+                    ui.button("Detalle", lambda: self.open_detail(ip), style="tonal"),
+                ], spacing=8),
+            ]))
+        return ui.scaffold(
+            title="LAN Sniper",
+            content=ui.column([
+                ui.card([
+                    ui.text("Mapa de la red", "titleMedium"),
+                    ui.text(
+                        "Descubre TODOS los dispositivos conectados a tu red, identifica tipo y "
+                        "fabricante por OUI, lista servicios, prueba credenciales por defecto "
+                        "en paneles web y te abre el panel de administración.",
+                        "bodySmall",
+                    ),
+                ]),
+                ui.card([
+                    ui.text_field(value=self.subnet_default(),
+                                  on_change=lambda v: self.set_setting("subnet", v.strip()),
+                                  label="Subred (CIDR)"),
+                    ui.button("Escaneo completo" if not self.running else "DETENER",
+                              self.start_scan, style="filled" if not self.running else "tonal"),
+                    ui.text("%d dispositivos" % len(self.devices), "bodySmall"),
+                ]),
+                ui.card([ui.text("Dispositivos", "titleMedium")] + (rows or [ui.text("Nada todavía — pulsa escanear", "bodySmall")])),
+                ui.card([ui.log_panel("\n".join(self.log_lines[-14:]), max_height=130)]),
+            ], padding=16, spacing=12),
+        )
+
+    def screen_detail(self, ui, api, state):
+        ip = str(self.get_setting("detail_ip", "") or "")
+        dev = self.devices.get(ip, {})
+        lines = []
+        for d in dev.get("details", []):
+            extra = ""
+            if d.get("server"):
+                extra = " — %s" % d["server"]
+            if d.get("title"):
+                extra += " — %s" % d["title"]
+            if d.get("status"):
+                extra += " — HTTP %d" % d["status"]
+            lines.append(ui.text("%s : %d%s" % (d.get("service", "?"), d.get("port", "?"), extra), "bodySmall"))
+        return ui.scaffold(
+            title="Detalle — %s" % ip,
+            show_back=True,
+            content=ui.column([
+                ui.card([
+                    ui.text(ip, "titleMedium"),
+                    ui.text("Tipo: %s   |   Hostname: %s"
+                            % (dev.get("kind", "?"), dev.get("hostname") or "-"),
+                            "bodySmall"),
+                    ui.text("El fabricante por MAC aparece en el panel del router (tabla DHCP); "
+                            "Android no expone las MAC de la LAN al escáner.", "bodySmall"),
+                ]),
+                ui.card([ui.text("Servicios", "titleMedium")] + (lines or [ui.text("Sin detalle", "bodySmall")])),
+                ui.card([
+                    ui.button("Abrir panel admin", lambda: self.open_panel(ip)),
+                    ui.button("Volver", lambda: self.navigate("main"), style="tonal"),
+                ]),
+            ], padding=16, spacing=12),
+        )
+
+    def screen_panel(self, ui, api, state):
+        url = str(self.get_setting("panel_url", "") or "")
+        return ui.scaffold(
+            title="Panel — %s" % str(self.get_setting("panel_ip", "") or ""),
+            show_back=True,
+            content=ui.column([
+                ui.card([
+                    ui.text("Panel de administración", "titleMedium"),
+                    ui.webview(url=url, fill_max_size=True, height=520),
+                ]),
+                ui.card([ui.button("Volver", lambda: self.navigate("main"), style="tonal")]),
+            ], padding=16, spacing=12),
+        )
