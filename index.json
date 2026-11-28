@@ -1,0 +1,318 @@
+{
+  "format": "dolphy-plugins-v1",
+  "count": 24,
+  "plugins": [
+    {
+      "id": 1,
+      "name": "Previsualizador HTML y CSS",
+      "version": "1.1.0",
+      "author": "ROCKET",
+      "description": {
+        "es": "Previsualiza y renderiza código o archivos HTML y CSS en tiempo real.",
+        "en": "Previsualiza y renderiza código o archivos HTML y CSS en tiempo real."
+      },
+      "file": "plugins/html_css_previewer/html_css_previewer.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/html_css_previewer/html_css_previewer.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 2,
+      "name": "Protección BLE",
+      "version": "1.0",
+      "author": "WinterBalls",
+      "description": {
+        "es": "Protege el teléfono frente al spam BLE mediante Shizuku.",
+        "en": "Protege el teléfono frente al spam BLE mediante Shizuku."
+      },
+      "file": "plugins/ble_guard/ble_guard.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/ble_guard/ble_guard.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 3,
+      "name": "Código Morse",
+      "version": "1.2.0",
+      "author": "Create Plugin Dolphy",
+      "description": {
+        "es": "Convierte mensajes a Morse con tono, vibración y pantalla.",
+        "en": "Convierte mensajes a Morse con tono, vibración y pantalla."
+      },
+      "file": "plugins/morse_code/morse_code.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/morse_code/morse_code.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 4,
+      "name": "Transceptor infrarrojo",
+      "version": "2.1.1",
+      "author": "RamboDonaT (@Abamazanat)",
+      "description": {
+        "es": "Controla dispositivos por infrarrojos, aprende señales y crea mandos virtuales.",
+        "en": "Controla dispositivos por infrarrojos, aprende señales y crea mandos virtuales."
+      },
+      "file": "plugins/ir_transceiver/ir_transceiver.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/ir_transceiver/ir_transceiver.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 5,
+      "name": "Agente GPT",
+      "version": "2.0.0",
+      "author": "Claude",
+      "description": {
+        "es": "Asistente GPT con API, streaming, razonamiento y herramientas del dispositivo.",
+        "en": "Asistente GPT con API, streaming, razonamiento y herramientas del dispositivo."
+      },
+      "file": "plugins/gpt_agent/gpt_agent.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/gpt_agent/gpt_agent.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 6,
+      "name": "Comprobador de módulos",
+      "version": "1.0.0",
+      "author": "Topzi",
+      "description": {
+        "es": "Muestra los módulos y funciones de hardware disponibles.",
+        "en": "Muestra los módulos y funciones de hardware disponibles."
+      },
+      "file": "plugins/module_checker/module_checker.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/module_checker/module_checker.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 7,
+      "name": "Interferencias de señales con root v2",
+      "version": "2.0.0",
+      "author": "Colin",
+      "description": {
+        "es": "Herramientas BLE, Wi-Fi e IR con root, duración configurable y registros.",
+        "en": "Herramientas BLE, Wi-Fi e IR con root, duración configurable y registros."
+      },
+      "file": "plugins/signal_jammer_root_v2/signal_jammer_root_v2.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/signal_jammer_root_v2/signal_jammer_root_v2.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 8,
+      "name": "Laboratorio de listas Wi-Fi",
+      "version": "2.4.1",
+      "author": "DCA",
+      "description": {
+        "es": "Genera listas de palabras Wi-Fi basadas en el SSID.",
+        "en": "Genera listas de palabras Wi-Fi basadas en el SSID."
+      },
+      "file": "plugins/wifi_wordlist_lab/wifi_wordlist_lab.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/wifi_wordlist_lab/wifi_wordlist_lab.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 9,
+      "name": "Detector de metales",
+      "version": "1.0.4",
+      "author": "@DobryyPIRATIK",
+      "description": {
+        "es": "Detecta variaciones del campo magnético usando los sensores del teléfono.",
+        "en": "Detecta variaciones del campo magnético usando los sensores del teléfono."
+      },
+      "file": "plugins/metal_detector/metal_detector.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/metal_detector/metal_detector.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 10,
+      "name": "Información Wi-Fi",
+      "version": "1.0.0",
+      "author": "h3rovnik",
+      "description": {
+        "es": "Analiza redes Wi-Fi cercanas y muestra SSID, BSSID, señal, canal y cifrado.",
+        "en": "Analiza redes Wi-Fi cercanas y muestra SSID, BSSID, señal, canal y cifrado."
+      },
+      "file": "plugins/wifi_info/wifi_info.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/wifi_info/wifi_info.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 11,
+      "name": "IR manual USB-C",
+      "version": "1.0.0",
+      "author": "CLAUDE & bsfwl",
+      "description": {
+        "es": "Barrido manual y soporte para dongles USB-C y módulos infrarrojos integrados.",
+        "en": "Barrido manual y soporte para dongles USB-C y módulos infrarrojos integrados."
+      },
+      "file": "plugins/MANUAL-IR/manual-ir.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/MANUAL-IR/manual-ir.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 12,
+      "name": "Mando TV5A",
+      "version": "2.1.0",
+      "author": "Create Plugin Dolphy",
+      "description": {
+        "es": "Mando infrarrojo para TV5A y Sakura, con control Wi-Fi mediante ADB.",
+        "en": "Mando infrarrojo para TV5A y Sakura, con control Wi-Fi mediante ADB."
+      },
+      "file": "plugins/dolphy_tv5a_remote/dolphy_tv5a_remote.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/dolphy_tv5a_remote/dolphy_tv5a_remote.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 13,
+      "name": "Combinación IR USB-C",
+      "version": "1.0.0",
+      "author": "Vortyx",
+      "description": {
+        "es": "Recepción y transmisión infrarroja mediante un único dongle USB-C.",
+        "en": "Recepción y transmisión infrarroja mediante un único dongle USB-C."
+      },
+      "file": "plugins/usb_c_ir_combo/usb_c_ir_combo.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/usb_c_ir_combo/usb_c_ir_combo.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 14,
+      "name": "Cambiador de batería y simulador GPS",
+      "version": "3.2.0",
+      "author": "Artpart_13",
+      "description": {
+        "es": "Cambia visualmente el nivel de batería y la ubicación GPS mediante Shizuku.",
+        "en": "Cambia visualmente el nivel de batería y la ubicación GPS mediante Shizuku."
+      },
+      "file": "plugins/gps_spoofer_shizuku_v2/gps_spoofer_shizuku_v2.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/gps_spoofer_shizuku_v2/gps_spoofer_shizuku_v2.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 15,
+      "name": "Asistente de IA de Dolphy",
+      "version": "1.0.0",
+      "author": "Create Plugin Dolphy",
+      "description": {
+        "es": "Asistente para chat, archivos, creación de plugins y mandos infrarrojos.",
+        "en": "Asistente para chat, archivos, creación de plugins y mandos infrarrojos."
+      },
+      "file": "plugins/dolphy_ai_assistant/dolphy_ai_assistant.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/dolphy_ai_assistant/dolphy_ai_assistant.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 16,
+      "name": "Auditor Wi-Fi",
+      "version": "4.0.4",
+      "author": "@pixelfloppa",
+      "description": {
+        "es": "Herramientas de auditoría de red, diagnóstico, SSDP, ICMP y flujo Shizuku.",
+        "en": "Herramientas de auditoría de red, diagnóstico, SSDP, ICMP y flujo Shizuku."
+      },
+      "file": "plugins/wifi_stresser/wifi_stresser.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/wifi_stresser/wifi_stresser.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 17,
+      "name": "Estado del hardware",
+      "version": "1.4",
+      "author": "Bluemod",
+      "description": {
+        "es": "Comprueba NFC, GPS, Wi-Fi, Bluetooth, USB, cámara, root e infrarrojos.",
+        "en": "Comprueba NFC, GPS, Wi-Fi, Bluetooth, USB, cámara, root e infrarrojos."
+      },
+      "file": "plugins/hw_status_checker/hw_status_checker.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/hw_status_checker/hw_status_checker.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 18,
+      "name": "Comprobador rápido WPA2",
+      "version": "10.8.1",
+      "author": "Security Researcher",
+      "description": {
+        "es": "Escanea redes Wi-Fi y comprueba contraseñas WPA2-PSK.",
+        "en": "Escanea redes Wi-Fi y comprueba contraseñas WPA2-PSK."
+      },
+      "file": "plugins/fast_wifi_bruteforce/fast_wifi_bruteforce.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/fast_wifi_bruteforce/fast_wifi_bruteforce.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 19,
+      "name": "Laboratorio BT PWN",
+      "version": "4.3",
+      "author": "Venice",
+      "description": {
+        "es": "Escáner BLE, herramientas Bluetooth avanzadas y laboratorio root.",
+        "en": "Escáner BLE, herramientas Bluetooth avanzadas y laboratorio root."
+      },
+      "file": "plugins/bt_pwn_lab/bt_pwn_lab.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/bt_pwn_lab/bt_pwn_lab.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 20,
+      "name": "Escáner BLE DEX MD3E",
+      "version": "1.0.0",
+      "author": "Dolphy",
+      "description": {
+        "es": "Escáner BLE detallado con analizador DEX integrado.",
+        "en": "Escáner BLE detallado con analizador DEX integrado."
+      },
+      "file": "plugins/ble_scanner_dex_md3e/ble_scanner_dex_md3e.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/ble_scanner_dex_md3e/ble_scanner_dex_md3e.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 21,
+      "name": "Auditoría de red Pro",
+      "version": "1.6.1",
+      "author": "Pinaplast",
+      "description": {
+        "es": "Audita routers domésticos, paneles web, Telnet, UPnP e informes.",
+        "en": "Audita routers domésticos, paneles web, Telnet, UPnP e informes."
+      },
+      "file": "plugins/net_audit_pro/net_audit_pro.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/net_audit_pro/net_audit_pro.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 22,
+      "name": "WebSiteMe",
+      "version": "1.0.0",
+      "author": "h3rovnik",
+      "description": {
+        "es": "Navegador web compacto con marcadores.",
+        "en": "Navegador web compacto con marcadores."
+      },
+      "file": "plugins/websiteme/websiteme.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/websiteme/websiteme.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 23,
+      "name": "Localizador radar BLE",
+      "version": "3.0.4",
+      "author": "Security Researcher",
+      "description": {
+        "es": "Localiza dispositivos BLE con señal, GPS, giroscopio y radar.",
+        "en": "Localiza dispositivos BLE con señal, GPS, giroscopio y radar."
+      },
+      "file": "plugins/ble_radar_locator/ble_radar_locator.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/ble_radar_locator/ble_radar_locator.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 24,
+      "name": "Detector anti-dispositivo",
+      "version": "1.0.0",
+      "author": "(Dolphy User) L1tWin",
+      "description": {
+        "es": "Reduce la visibilidad del dispositivo desactivando Bluetooth, Wi-Fi, NFC y ubicación.",
+        "en": "Reduce la visibilidad del dispositivo desactivando Bluetooth, Wi-Fi, NFC y ubicación."
+      },
+      "file": "plugins/anti_device_detector/anti_device_detector.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/anti_device_detector/anti_device_detector.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    }
+  ]
+}
