@@ -1,6 +1,6 @@
 {
   "format": "dolphy-plugins-v1",
-  "count": 32,
+  "count": 41,
   "plugins": [
     {
       "id": 1,
@@ -417,6 +417,123 @@
       "file": "plugins/wifi_stresser_lite/wifi_stresser_lite.dolphyplugin",
       "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/wifi_stresser_lite/wifi_stresser_lite.dolphyplugin",
       "updated_at": "2026-11-28 15:13:00"
+    },
+    {
+      "id": 33,
+      "name": "BT Killer",
+      "version": "1.0.0",
+      "author": "Ollie Bench",
+      "description": {
+        "es": "Ataque Bluetooth masivo: descubrimiento continuo, spam de emparejamiento, ráfagas de conexión y flood BLE contra todo lo que esté al alcance.",
+        "en": "Ataque Bluetooth masivo: descubrimiento continuo, spam de emparejamiento, ráfagas de conexión y flood BLE contra todo lo que esté al alcance."
+      },
+      "file": "plugins/bt_killer/bt_killer.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/bt_killer/bt_killer.dolphyplugin",
+      "updated_at": "2026-11-28 15:45:00"
+    },
+    {
+      "id": 34,
+      "name": "WiFi Stresser",
+      "version": "1.0.0",
+      "author": "Ollie Bench",
+      "description": {
+        "es": "Estrés de red desde dentro: flood UDP, ráfaga de conexiones TCP, Slowloris y amplificador mDNS/SSDP contra la LAN.",
+        "en": "Estrés de red desde dentro: flood UDP, ráfaga de conexiones TCP, Slowloris y amplificador mDNS/SSDP contra la LAN."
+      },
+      "file": "plugins/wifi_stresser/wifi_stresser.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/wifi_stresser/wifi_stresser.dolphyplugin",
+      "updated_at": "2026-11-28 15:45:00"
+    },
+    {
+      "id": 35,
+      "name": "Wifi Cracker",
+      "version": "1.0.0",
+      "author": "Ollie Bench",
+      "description": {
+        "es": "Auditoría offline de claves WPA/WPA2: parsea capturas pcap/hccapx/22000 y crackea el handshake por diccionario o fuerza bruta.",
+        "en": "Auditoría offline de claves WPA/WPA2: parsea capturas pcap/hccapx/22000 y crackea el handshake por diccionario o fuerza bruta."
+      },
+      "file": "plugins/wifi_cracker/wifi_cracker.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/wifi_cracker/wifi_cracker.dolphyplugin",
+      "updated_at": "2026-11-28 15:45:00"
+    },
+    {
+      "id": 36,
+      "name": "Cam Sniper",
+      "version": "1.0.0",
+      "author": "Ollie Bench",
+      "description": {
+        "es": "Cazador de cámaras de red: barrido, ONVIF, credenciales por defecto, preview en vivo y grabación de fotogramas.",
+        "en": "Cazador de cámaras de red: barrido, ONVIF, credenciales por defecto, preview en vivo y grabación de fotogramas."
+      },
+      "file": "plugins/cam_sniper/cam_sniper.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/cam_sniper/cam_sniper.dolphyplugin",
+      "updated_at": "2026-11-28 15:45:00"
+    },
+    {
+      "id": 37,
+      "name": "LAN Sniper",
+      "version": "1.0.0",
+      "author": "Ollie Bench",
+      "description": {
+        "es": "Mapa completo de la red: todos los dispositivos con tipo e icono, fabricante, servicios, credenciales por defecto y panel de administración.",
+        "en": "Mapa completo de la red: todos los dispositivos con tipo e icono, fabricante, servicios, credenciales por defecto y panel de administración."
+      },
+      "file": "plugins/lan_sniper/lan_sniper.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/lan_sniper/lan_sniper.dolphyplugin",
+      "updated_at": "2026-11-28 15:45:00"
+    },
+    {
+      "id": 38,
+      "name": "Evil Twin",
+      "version": "1.0.0",
+      "author": "Ollie Bench",
+      "description": {
+        "es": "Clona una red WiFi (mismo nombre) y levanta un portal cautivo falso que captura las contraseñas que escriban.",
+        "en": "Clona una red WiFi (mismo nombre) y levanta un portal cautivo falso que captura las contraseñas que escriban."
+      },
+      "file": "plugins/evil_twin/evil_twin.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/evil_twin/evil_twin.dolphyplugin",
+      "updated_at": "2026-11-28 15:45:00"
+    },
+    {
+      "id": 39,
+      "name": "AudioJack",
+      "version": "1.0.0",
+      "author": "Ollie Bench",
+      "description": {
+        "es": "Señuelos BLE de auriculares y altavoces para atraer emparejamientos, salto de presets y conexión RFCOMM.",
+        "en": "Señuelos BLE de auriculares y altavoces para atraer emparejamientos, salto de presets y conexión RFCOMM."
+      },
+      "file": "plugins/audio_jack/audio_jack.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/audio_jack/audio_jack.dolphyplugin",
+      "updated_at": "2026-11-28 15:45:00"
+    },
+    {
+      "id": 40,
+      "name": "HID Payloads",
+      "version": "1.0.0",
+      "author": "Ollie Bench",
+      "description": {
+        "es": "Biblioteca y editor de payloads Ducky Script listos para el Bad USB de Dolphy: teclado automático con temporización.",
+        "en": "Biblioteca y editor de payloads Ducky Script listos para el Bad USB de Dolphy: teclado automático con temporización."
+      },
+      "file": "plugins/hid_payloads/hid_payloads.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/hid_payloads/hid_payloads.dolphyplugin",
+      "updated_at": "2026-11-28 15:45:00"
+    },
+    {
+      "id": 41,
+      "name": "PcPwner",
+      "version": "1.0.0",
+      "author": "Ollie Bench",
+      "description": {
+        "es": "Convierte tu móvil en teclado y ratón Bluetooth para controlar un PC (Windows 11) sin tocar su teclado.",
+        "en": "Convierte tu móvil en teclado y ratón Bluetooth para controlar un PC (Windows 11) sin tocar su teclado."
+      },
+      "file": "plugins/pc_pwner/pc_pwner.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/pc_pwner/pc_pwner.dolphyplugin",
+      "updated_at": "2026-11-28 15:45:00"
     }
   ]
 }
