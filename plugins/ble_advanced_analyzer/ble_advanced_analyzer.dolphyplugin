@@ -1,0 +1,55 @@
+__id__ = "ble_advanced_analyzer"
+__name__ = "Analizador BLE avanzado"
+__version__ = "1.0.0"
+__author__ = "Dolphy ES"
+__icon__ = "rounded:bluetooth_searching"
+__description__ = "Analiza anuncios BLE de forma consentida y prueba servicios GATT documentados."
+__permissions__ = ["bluetooth"]
+import json
+import time
+
+class BleAdvancedAnalyzer(BasePlugin):
+    def on_plugin_load(self):
+        self.scanning = False
+        self.devices = {}
+        self.result = "Pulsa iniciar y analiza solo dispositivos propios o autorizados."
+        self.last_refresh = 0
+        self.add_module(title="Analizador BLE avanzado", description="Anuncios, RSSI y fabricantes", icon="bluetooth_searching", screen="main", section="PLUGINS")
+    def on_plugin_unload(self):
+        try: self.api.bleStopScan("ble_advanced_analyzer")
+        except Exception: pass
+    def toggle(self):
+        if self.scanning:
+            try: self.api.bleStopScan("ble_advanced_analyzer")
+            except Exception: pass
+            self.scanning = False
+            self.result = "Escaneo detenido."
+        else:
+            self.devices = {}
+            try:
+                self.scanning = bool(self.api.bleStartScan("ble_advanced_analyzer", self.on_device, 500, 128))
+            except Exception as exc:
+                self.scanning = False; self.result = "No se pudo iniciar BLE: " + str(exc)
+            if self.scanning: self.result = "Escaneando anuncios BLE..."
+        self.refresh()
+    def on_device(self, payload):
+        try: device = json.loads(str(payload))
+        except Exception: return
+        address = str(device.get("address", "desconocido"))
+        self.devices[address] = device
+        if time.monotonic() - self.last_refresh > 0.5:
+            self.last_refresh = time.monotonic(); self.refresh()
+    def render(self):
+        rows = []
+        for address, device in sorted(self.devices.items(), key=lambda item: int(item[1].get("rssi", -127)), reverse=True)[:40]:
+            name = device.get("name") or "Sin nombre"
+            rows.append("%s | %s | %s dBm | %s" % (name, address, device.get("rssi", "?"), device.get("serviceUuids", [])))
+        return "\n".join(rows) if rows else "Sin anuncios todavía."
+    def screen_main(self, ui, api, state):
+        return ui.scaffold(title="Analizador BLE avanzado", content=ui.column([
+            ui.card([ui.text("Laboratorio BLE", "titleMedium"), ui.text("No intenta emparejar, inyectar, suplantar ni tomar audio. Solo observa anuncios públicos.", "bodySmall")]),
+            ui.button("Detener" if self.scanning else "Iniciar escaneo", self.toggle, fill_max_width=True),
+            ui.text("Dispositivos: " + str(len(self.devices)), "titleMedium"),
+            ui.log_panel(self.render(), max_height=360),
+        ], padding=16, spacing=12, fill_max_size=True))
+

@@ -1,0 +1,41 @@
+__id__ = "dns_whois_asn_tools"
+__name__ = "DNS / WHOIS / ASN Tools"
+__version__ = "1.0.0"
+__author__ = "Dolphy ES"
+__icon__ = "rounded:dns"
+__description__ = "Consultas DNS y enlaces RDAP/WHOIS para dominios e IPs."
+__permissions__ = ["internet"]
+import socket
+import urllib.parse
+
+class DnsWhoisAsnTools(BasePlugin):
+    def on_plugin_load(self):
+        self.target = "example.com"
+        self.result = "Escribe un dominio o una IP."
+        self.add_module(title="DNS / WHOIS / ASN Tools", description="Consultas de inteligencia pública", icon="dns", screen="main", section="PLUGINS")
+    def set_target(self, value): self.target = str(value).strip()
+    def lookup(self):
+        target = self.target.strip()
+        if not target or len(target) > 253 or any(c in target for c in ";&|$`\\\n"):
+            self.result = "Destino no válido."; self.refresh(); return
+        lines = ["Objetivo: " + target]
+        try:
+            rows = socket.getaddrinfo(target, None)
+            ips = sorted(set(str(row[4][0]) for row in rows))
+            lines.append("Direcciones: " + (", ".join(ips) if ips else "ninguna"))
+        except Exception as exc:
+            lines.append("DNS: error " + str(exc))
+            ips = []
+        encoded = urllib.parse.quote(target, safe="")
+        lines.append("RDAP público: https://rdap.org/domain/" + encoded)
+        lines.append("WHOIS web: https://who.is/whois/" + encoded)
+        lines.append("Nota: RDAP/WHOIS puede estar limitado por el registrador o la región.")
+        self.result = "\n".join(lines); self.refresh()
+    def screen_main(self, ui, api, state):
+        return ui.scaffold(title="DNS / WHOIS / ASN Tools", content=ui.column([
+            ui.card([ui.text("Inteligencia pública", "titleMedium"), ui.text("No intenta acceder a cuentas ni a paneles privados.", "bodySmall")]),
+            ui.text_field(value=self.target, on_change=self.set_target, label="Dominio o IP", single_line=True),
+            ui.button("Resolver y preparar consultas", self.lookup, fill_max_width=True),
+            ui.log_panel(self.result, max_height=240),
+        ], padding=16, spacing=12, fill_max_size=True))
+

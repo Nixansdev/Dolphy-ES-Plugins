@@ -1,0 +1,60 @@
+__id__ = "http_tls_inspector"
+__name__ = "Inspector HTTP y TLS"
+__version__ = "1.0.0"
+__author__ = "Dolphy ES"
+__icon__ = "rounded:verified_user"
+__description__ = "Inspecciona cabeceras, respuesta y certificado TLS de una URL autorizada."
+__permissions__ = ["internet"]
+import urllib.request
+import urllib.parse
+import ssl
+import socket
+import datetime
+
+class HttpTlsInspector(BasePlugin):
+    def on_plugin_load(self):
+        self.url = "https://example.com"
+        self.result = "Usa una URL de un servicio propio o autorizado."
+        self.add_module(title="Inspector HTTP y TLS", description="Cabeceras, estado y certificado", icon="verified_user", screen="main", section="PLUGINS")
+    def set_url(self, value): self.url = str(value).strip()
+    def inspect(self):
+        url = self.url.strip()
+        if not url.startswith(("http://", "https://")) or len(url) > 2048:
+            self.result = "URL no válida. Usa http:// o https://."; self.refresh(); return
+        lines = ["URL: " + url]
+        try:
+            req = urllib.request.Request(url, method="HEAD", headers={"User-Agent":"Dolphy-Inspector/1.0"})
+            with urllib.request.urlopen(req, timeout=5) as response:
+                lines.append("Estado: %s" % response.status)
+                lines.append("Servidor: %s" % response.headers.get("Server", "no indicado"))
+                lines.append("Tipo: %s" % response.headers.get("Content-Type", "no indicado"))
+                lines.append("HSTS: %s" % response.headers.get("Strict-Transport-Security", "no"))
+                lines.append("Redirección final: %s" % response.geturl())
+        except Exception as exc:
+            lines.append("HTTP: " + str(exc))
+        if url.startswith("https://"):
+            try:
+                parsed = urllib.parse.urlparse(url)
+                ctx = ssl.create_default_context()
+                with socket.create_connection((parsed.hostname, parsed.port or 443), timeout=5) as raw:
+                    with ctx.wrap_socket(raw, server_hostname=parsed.hostname) as tls:
+                        cert = tls.getpeercert()
+                        lines.append("TLS: " + tls.version())
+                        lines.append("Cifrado: " + str(tls.cipher()[0]))
+                        subject = dict(item[0] for item in cert.get("subject", []))
+                        issuer = dict(item[0] for item in cert.get("issuer", []))
+                        lines.append("CN: " + str(subject.get("commonName", "no indicado")))
+                        lines.append("Emisor: " + str(issuer.get("commonName", "no indicado")))
+                        lines.append("Válido hasta: " + str(cert.get("notAfter", "no indicado")))
+            except Exception as exc:
+                lines.append("TLS: " + str(exc))
+        lines.append("\nSolo se realizó una petición HEAD y una conexión TLS al destino indicado.")
+        self.result = "\n".join(lines); self.refresh()
+    def screen_main(self, ui, api, state):
+        return ui.scaffold(title="Inspector HTTP y TLS", content=ui.column([
+            ui.card([ui.text("Prueba de un servicio autorizado", "titleMedium"), ui.text("No hace fuzzing, fuerza bruta ni enumeración de rutas.", "bodySmall")]),
+            ui.text_field(value=self.url, on_change=self.set_url, label="URL", single_line=True),
+            ui.button("Inspeccionar", self.inspect, fill_max_width=True),
+            ui.log_panel(self.result, max_height=280),
+        ], padding=16, spacing=12, fill_max_size=True))
+

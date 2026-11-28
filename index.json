@@ -1,6 +1,6 @@
 {
   "format": "dolphy-plugins-v1",
-  "count": 24,
+  "count": 29,
   "plugins": [
     {
       "id": 1,
@@ -312,6 +312,71 @@
       },
       "file": "plugins/anti_device_detector/anti_device_detector.dolphyplugin",
       "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/anti_device_detector/anti_device_detector.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 25,
+      "name": "Descubrimiento de red Pro",
+      "version": "1.0.0",
+      "author": "Dolphy ES",
+      "description": {
+        "es": "Diagnóstico controlado de un host autorizado, DNS y puertos concretos sin escaneo masivo.",
+        "en": "Diagnóstico controlado de un host autorizado, DNS y puertos concretos sin escaneo masivo."
+      },
+      "file": "plugins/network_discovery_pro/network_discovery_pro.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/network_discovery_pro/network_discovery_pro.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 26,
+      "name": "DNS / WHOIS / ASN Tools",
+      "version": "1.0.0",
+      "author": "Dolphy ES",
+      "description": {
+        "es": "Consultas DNS y enlaces RDAP/WHOIS para dominios e IPs.",
+        "en": "Consultas DNS y enlaces RDAP/WHOIS para dominios e IPs."
+      },
+      "file": "plugins/dns_whois_asn_tools/dns_whois_asn_tools.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/dns_whois_asn_tools/dns_whois_asn_tools.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 27,
+      "name": "Inspector HTTP y TLS",
+      "version": "1.0.0",
+      "author": "Dolphy ES",
+      "description": {
+        "es": "Inspecciona cabeceras, respuesta y certificado TLS de una URL autorizada.",
+        "en": "Inspecciona cabeceras, respuesta y certificado TLS de una URL autorizada."
+      },
+      "file": "plugins/http_tls_inspector/http_tls_inspector.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/http_tls_inspector/http_tls_inspector.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 28,
+      "name": "Inspector de permisos Android",
+      "version": "1.0.0",
+      "author": "Dolphy ES",
+      "description": {
+        "es": "Consulta de solo lectura sobre paquetes y permisos mediante Android/Shizuku.",
+        "en": "Consulta de solo lectura sobre paquetes y permisos mediante Android/Shizuku."
+      },
+      "file": "plugins/android_permissions_inspector/android_permissions_inspector.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/android_permissions_inspector/android_permissions_inspector.dolphyplugin",
+      "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 29,
+      "name": "Analizador BLE avanzado",
+      "version": "1.0.0",
+      "author": "Dolphy ES",
+      "description": {
+        "es": "Analiza anuncios BLE de forma consentida y prueba servicios GATT documentados.",
+        "en": "Analiza anuncios BLE de forma consentida y prueba servicios GATT documentados."
+      },
+      "file": "plugins/ble_advanced_analyzer/ble_advanced_analyzer.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/ble_advanced_analyzer/ble_advanced_analyzer.dolphyplugin",
       "updated_at": "2026-11-28 00:00:00"
     }
   ]

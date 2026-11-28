@@ -1,0 +1,55 @@
+__id__ = "network_discovery_pro"
+__name__ = "Descubrimiento de red Pro"
+__version__ = "1.0.0"
+__author__ = "Dolphy ES"
+__icon__ = "rounded:lan"
+__description__ = "Diagnóstico de un host autorizado, DNS y puertos concretos sin escaneo masivo."
+__permissions__ = ["internet"]
+import socket
+import time
+import ipaddress
+
+class NetworkDiscoveryPro(BasePlugin):
+    def on_plugin_load(self):
+        self.host = "192.168.1.1"
+        self.port = "80"
+        self.result = "Introduce un host propio y pulsa Comprobar."
+        self.add_module(title="Descubrimiento de red Pro", description="Diagnóstico controlado de un host autorizado", icon="lan", screen="main", section="PLUGINS")
+    def set_host(self, value):
+        self.host = str(value).strip()
+    def set_port(self, value):
+        self.port = str(value).strip()
+    def check(self):
+        host = self.host.strip()
+        try:
+            port = int(self.port)
+            if not 1 <= port <= 65535:
+                raise ValueError()
+            ipaddress.ip_address(host)
+        except Exception:
+            self.result = "Host debe ser una IP válida y el puerto debe estar entre 1 y 65535."
+            self.refresh(); return
+        started = time.monotonic()
+        try:
+            name = socket.gethostbyaddr(host)[0]
+        except Exception:
+            name = "sin nombre DNS inverso"
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.settimeout(1.5)
+        try:
+            code = sock.connect_ex((host, port))
+            state = "ABIERTO o accesible" if code == 0 else "cerrado o filtrado"
+        finally:
+            sock.close()
+        elapsed = (time.monotonic() - started) * 1000
+        self.result = "Host: %s\nDNS inverso: %s\nTCP/%d: %s\nTiempo: %.1f ms\n\nSolo se ha comprobado el destino que escribiste." % (host, name, port, state, elapsed)
+        self.refresh()
+    def screen_main(self, ui, api, state):
+        return ui.scaffold(title="Descubrimiento de red Pro", content=ui.column([
+            ui.card([ui.text("Auditoría local controlada", "titleMedium"), ui.text("No escanea subredes ni lanza tráfico masivo. Usa solo equipos propios o autorizados.", "bodySmall")]),
+            ui.text_field(value=self.host, on_change=self.set_host, label="IP del equipo autorizado", single_line=True),
+            ui.text_field(value=self.port, on_change=self.set_port, label="Puerto concreto", single_line=True),
+            ui.button("Comprobar host", self.check, fill_max_width=True),
+            ui.log_panel(self.result, max_height=220),
+        ], padding=16, spacing=12, fill_max_size=True))
+

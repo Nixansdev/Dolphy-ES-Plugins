@@ -1,0 +1,43 @@
+__id__ = "android_permissions_inspector"
+__name__ = "Inspector de permisos Android"
+__version__ = "1.0.0"
+__author__ = "Dolphy ES"
+__icon__ = "rounded:security"
+__description__ = "Consulta de solo lectura sobre paquetes y permisos mediante Android/Shizuku."
+__permissions__ = ["shizuku"]
+import re
+import json
+
+class AndroidPermissionsInspector(BasePlugin):
+    def on_plugin_load(self):
+        self.package = ""
+        self.result = "Pulsa Listar apps o escribe un paquete para consultar."
+        self.add_module(title="Inspector de permisos Android", description="Auditoría local de solo lectura", icon="security", screen="main", section="PLUGINS")
+    def set_package(self, value): self.package = str(value).strip()
+    def _exec(self, command):
+        try:
+            fn = getattr(self.api, "shizukuExec", None)
+            if callable(fn): return str(fn(command))
+        except Exception: pass
+        try:
+            fn = getattr(self.api, "shellExec", None)
+            if callable(fn): return str(fn(command))
+        except Exception: pass
+        return "Shizuku/shell no disponible. Actívalo desde Dolphy si quieres consultar el sistema."
+    def list_apps(self):
+        self.result = self._exec("pm list packages -3")
+        self.refresh()
+    def inspect(self):
+        pkg = self.package
+        if not re.match(r"^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)+$", pkg):
+            self.result = "Nombre de paquete no válido."; self.refresh(); return
+        self.result = self._exec("dumpsys package " + pkg)
+        self.refresh()
+    def screen_main(self, ui, api, state):
+        return ui.scaffold(title="Inspector de permisos Android", content=ui.column([
+            ui.card([ui.text("Solo lectura", "titleMedium"), ui.text("No cambia permisos, no instala apps y no modifica el sistema.", "bodySmall")]),
+            ui.text_field(value=self.package, on_change=self.set_package, label="Nombre de paquete", single_line=True),
+            ui.row([ui.button("Listar apps de usuario", self.list_apps, style="tonal"), ui.button("Consultar paquete", self.inspect, style="filled")]),
+            ui.log_panel(self.result, max_height=330),
+        ], padding=16, spacing=12, fill_max_size=True))
+
