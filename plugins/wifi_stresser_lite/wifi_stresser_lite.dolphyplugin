@@ -1,0 +1,47 @@
+__id__ = "wifi_stresser_lite"
+__name__ = "WiFi Stresser Lite"
+__version__ = "1.0.0-safe"
+__author__ = "Dolphy ES"
+__icon__ = "rounded:wifi_off"
+__description__ = "Versión ligera de simulación offline; no envía tráfico ni afecta redes o dispositivos."
+__permissions__ = []
+import time
+
+class WifiStresserLite(BasePlugin):
+    def on_plugin_load(self):
+        self.cycles = "5000"
+        self.result = "Modo seguro: no se envía tráfico de red."
+        self.add_module(title="WiFi Stresser Lite", description="Pruebas offline de rendimiento", icon="wifi_off", screen="main", section="PLUGINS")
+
+    def set_cycles(self, value):
+        self.cycles = str(value)
+
+    def run(self):
+        try:
+            n = max(1, min(100000, int(self.cycles)))
+        except Exception:
+            self.result = "Indica un número entre 1 y 100.000."
+            self.refresh()
+            return
+        start = time.monotonic()
+        checksum = 0
+        for i in range(n):
+            checksum = (checksum + ((i * 2654435761) & 0xffffffff)) & 0xffffffff
+        elapsed = max(0.000001, time.monotonic() - start)
+        self.result = (
+            "Ciclos simulados: %d\nTiempo local: %.3f s\nOperaciones/s: %.0f\n"
+            "Checksum: %08x\n\nNo se abrió ningún socket ni se envió tráfico Wi-Fi."
+            % (n, elapsed, n / elapsed, checksum)
+        )
+        self.refresh()
+
+    def screen_main(self, ui, api, state):
+        return ui.scaffold(title="Simulador Wi-Fi de laboratorio", content=ui.column([
+            ui.card([
+                ui.text("Sustituto seguro de un stresser", "titleMedium"),
+                ui.text("Mide carga de cálculo local sin afectar routers, redes ni dispositivos.", "bodySmall")
+            ]),
+            ui.text_field(value=self.cycles, on_change=self.set_cycles, label="Ciclos offline", single_line=True),
+            ui.button("Ejecutar simulación", self.run, fill_max_width=True),
+            ui.log_panel(self.result, max_height=220)
+        ], padding=16, spacing=12, fill_max_size=True))

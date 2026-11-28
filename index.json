@@ -1,6 +1,6 @@
 {
   "format": "dolphy-plugins-v1",
-  "count": 31,
+  "count": 32,
   "plugins": [
     {
       "id": 1,
@@ -404,6 +404,19 @@
       "file": "plugins/bluetooth_audio_diagnostics/bluetooth_audio_diagnostics.dolphyplugin",
       "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/bluetooth_audio_diagnostics/bluetooth_audio_diagnostics.dolphyplugin",
       "updated_at": "2026-11-28 00:00:00"
+    },
+    {
+      "id": 32,
+      "name": "WiFi Stresser Lite",
+      "version": "1.0.0-safe",
+      "author": "Dolphy ES",
+      "description": {
+        "es": "Versión ligera de simulación offline; no envía tráfico ni afecta redes o dispositivos.",
+        "en": "Light offline simulation; sends no traffic and does not affect networks or devices."
+      },
+      "file": "plugins/wifi_stresser_lite/wifi_stresser_lite.dolphyplugin",
+      "download_url": "https://raw.githubusercontent.com/Nixansdev/Dolphy-ES-Plugins/main/plugins/wifi_stresser_lite/wifi_stresser_lite.dolphyplugin",
+      "updated_at": "2026-11-28 15:13:00"
     }
   ]
 }
